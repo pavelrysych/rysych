@@ -1,6 +1,7 @@
 // The homepage object: one screen, one knob, a ring of 100 lamps. Each click of the knob repairs one fault.
-// Source. Build: npx esbuild src/device.js --bundle --minify --format=esm --outfile=device.js  (needs `three`)
+
 import * as T from 'three';
+import { light } from './studio.js';
 
 const root = document.querySelector('[data-device]');
 const hero = root.closest('.knob');
@@ -13,7 +14,7 @@ const STEPS = [
   { kept: 44, line: 'Ask for 4 things, not 14.', note: 'Now it loses 56.' },
   { kept: 62, line: 'One question at a time.', note: 'Now it loses 38.' },
   { kept: 70, line: 'Say what the button does.', note: 'Now it loses 30.' },
-  { kept: 78, line: 'Make the wait feel short.', note: 'Now it loses 22. I do this to real products.' },
+  { kept: 78, line: 'Make the wait feel short.', note: 'Now it loses 22.' },
 ];
 let step = 0;
 
@@ -90,16 +91,7 @@ const start = () => {
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(20, 1, 1, 200), rig = new T.Group();
   scene.add(rig);
 
-  // a photo studio: a white ceiling, one long window, a warm card, dark flags for edge contrast
-  const studio = new T.Scene();
-  studio.background = new T.Color(.42, .42, .43);
-  const card = (w, h, x, y, z, v, tint = [1, 1, 1]) => {
-    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(tint[0] * v, tint[1] * v, tint[2] * v), side: T.DoubleSide }));
-    m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
-  };
-  card(9, 5, -5, 8, 7, 9); card(2.2, 12, 10, 2, 5, 8); card(5, 3, 1, -9, 6, 1.6, [1, .8, .66]); card(7, 14, -12, -2, 2, .04); card(8, 3, 6, 9, -1, .03); card(2, 8, 4, 0, 13, .05);
-  const pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(studio, .025).texture;
+  light(renderer, scene);
   const key = new T.DirectionalLight(0xffffff, 1.1);
   key.position.set(-5, 9, 10); scene.add(key);
 
@@ -186,7 +178,7 @@ const start = () => {
   const v = new T.Vector3();
   const TILT = [-.27, 0];
   const resize = () => {
-    const w = root.clientWidth, h = root.clientHeight, over = Math.round(h * .16), full = h + over * 2, side = Math.round(Math.min(160, w * .12)), wide = w + side * 2;
+    const w = root.clientWidth, h = root.clientHeight, over = Math.round(h * .3), full = h + over * 2, side = Math.round(Math.min(160, w * .12)), wide = w + side * 2;
     const t = w / h < 1;
     if (t !== tall) { tall = t; build(); }
     renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));

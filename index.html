@@ -16,10 +16,10 @@
     <link rel="manifest" href="/site.webmanifest?v=3">
     <link rel="preload" href="/assets/fonts/geist-var-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/style.css?v=1">
-    <link rel="stylesheet" href="/device.css?v=2">
+    <link rel="stylesheet" href="/device.css?v=3">
     <script src="/site.js?v=21" defer></script>
     <script src="/home.js?v=23" defer></script>
-    <script src="/device.js?v=2" type="module"></script>
+    <script src="/device.js?v=3" type="module"></script>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="Pavel Rysych">
@@ -45,68 +45,78 @@
       <a class="wordmark" href="/">Pavel Rysych</a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="/#work">Work</a>
-        <a href="/#about">About</a>
+        <a href="/#specs">Specs</a>
         <a href="/#contact">Contact</a>
       </nav>
     </header>
 
     <main id="main">
-      <section class="knob" aria-label="Introduction">
-        <div class="knob__text"><div aria-live="polite">
-          <p class="knob__line" data-line>This sign-up loses 82 of 100 people.</p>
-          <p class="knob__note" data-note>Turn the knob to fix it.</p>
-        </div></div>
-        <div class="knob__stage" data-device>
-          <div class="knob__turn" role="slider" tabindex="0" aria-label="Fix the sign-up form" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="This sign-up loses 82 of 100 people."></div>
+      <section class="hero" data-hero aria-label="Introduction">
+        <div class="pic">
+          <picture><source type="image/webp" srcset="/assets/hero-hills-1280.webp 1280w, /assets/hero-hills-2000.webp 2000w" sizes="max(100vw, 150vh)"><img src="/assets/hero-hills-2000.jpg" width="2000" height="1333" alt="Pavel Rysych in a black jacket and round glasses, hands folded, on a green hillside in fog" fetchpriority="high"></picture>
+          <button class="part" type="button" data-part="brain" aria-pressed="false" style="left:73.6%;top:28%"><span>Brain</span></button>
+          <button class="part" type="button" data-part="eyes" aria-pressed="false" style="left:75.6%;top:36.2%"><span>Eyes</span></button>
+          <button class="part" type="button" data-part="hands" aria-pressed="false" style="left:75.2%;top:76%"><span>Hands</span></button>
         </div>
-        <div class="knob__foot">
-          <h1>Pavel Rysych, product designer. <span>I fix onboarding and payment flows. Demo numbers above, real ones below.</span></h1>
-          <div class="actions"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn btn--quiet" href="#work">See work</a></div>
-        </div>
-      </section>
-
-      <section class="work" id="work" aria-labelledby="work-title">
-        <h2 id="work-title">Selected work</h2>
-        <div class="projects">
-          <a class="project project--wide" id="subskim" href="/work/subskim/">
-            <span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-subskim-poster.jpg" width="1280" height="640" style="object-position:36% 50%" aria-hidden="true"><source data-src="/assets/card-subskim.mp4" type="video/mp4"></video></span>
-            <span class="project__text"><strong>Subskim</strong><span class="project__years">2026–Now</span><span class="project__desc">Subscription tracker. Idea, design and build, with AI.</span></span>
-          </a>
-          <a class="project" id="admirals" href="/work/admirals/">
-            <span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-admirals-poster.jpg" width="1120" height="712" aria-hidden="true"><source data-src="/assets/card-admirals.mp4" type="video/mp4"></video></span>
-            <span class="project__text"><strong>Admirals</strong><span class="project__years">2024–Now</span><span class="project__desc">Head of Design. Customer acquisition cost down 67%.</span></span>
-          </a>
-          <a class="project" id="mechanism" href="/work/mechanism/">
-            <span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/tile-mechanism-poster.jpg" width="640" height="1000" style="object-position:50% 3%;transform:scale(1.06)" aria-hidden="true"><source data-src="/assets/tile-mechanism.mp4" type="video/mp4"></video></span>
-            <span class="project__text"><strong>Mechanism Ventures</strong><span class="project__years">2021–2023</span><span class="project__desc">Head of Product Design. Onboarding conversion up 28%.</span></span>
-          </a>
-          <a class="project" id="metamap" href="/work/metamap/">
-            <span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-metamap-poster.jpg" width="960" height="540" style="object-position:0 50%" aria-hidden="true"><source data-src="/assets/card-metamap.mp4" type="video/mp4"></video></span>
-            <span class="project__text"><strong>MetaMap</strong><span class="project__years">2018–2021</span><span class="project__desc">Head of Design. From 2 verification checks to 15+.</span></span>
-          </a>
-          <a class="project" id="fundraise-up" href="/work/fundraise-up/">
-            <span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-fundraise-up-poster.jpg" width="1120" height="700" aria-hidden="true"><source data-src="/assets/card-fundraise-up.mp4" type="video/mp4"></video></span>
-            <span class="project__text"><strong>Fundraise Up</strong><span class="project__years">2017–2018</span><span class="project__desc">Founding Designer. Donation conversion up 2.8×.</span></span>
-          </a>
+        <div class="hero__copy">
+          <div aria-live="polite"><h1 data-title>Eyes, brain and hands in one designer.</h1><p data-text>I’m Pavel Rysych. I see what is broken in a product, work out what it costs and build the fix.</p></div>
+          <a class="btn more" data-more href="#eyes" hidden></a>
+          <div class="hero__foot"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn" href="#specs">Tech specs</a>
+            <div class="hero__tabs" role="group" aria-label="Look closer"><button class="part" type="button" data-part="eyes" aria-pressed="false">Eyes</button><button class="part" type="button" data-part="brain" aria-pressed="false">Brain</button><button class="part" type="button" data-part="hands" aria-pressed="false">Hands</button></div>
+          </div>
         </div>
       </section>
 
-      <section class="about" id="about" aria-labelledby="about-title">
-        <h2 id="about-title">Make the important decision obvious.</h2>
-        <p class="about__lede">Get close to the customer, make the important decision obvious and keep the experience coherent as the business grows. That is how I work with startups today.</p>
-        <picture class="media about__photo">
-          <source type="image/webp" srcset="/assets/hero-hills-800.webp 800w, /assets/hero-hills-1280.webp 1280w, /assets/hero-hills-2000.webp 2000w" sizes="(max-width: 1264px) 94vw, 1200px">
-          <img src="/assets/hero-hills-2000.jpg" width="2000" height="1333" alt="Pavel Rysych in a black jacket and round glasses, standing on a green hillside in mountain fog" loading="lazy" decoding="async">
-        </picture>
-        <ul class="columns">
-          <li><h3>Clear direction</h3><p>At Admirals: experienced traders over “easy start” promises, client value over head counts.</p><a href="/work/admirals/#admirals-strategy">Read about the strategy</a></li>
-          <li><h3>Ownership</h3><p>A design team rebuilt around senior designers who own decisions and execution.</p><a href="/work/admirals/#admirals-team">See how the team changed</a></li>
-          <li><h3>AI in production</h3><p>Web production moved from six developers to two designers with Claude and one developer.</p><a href="/work/admirals/#admirals-workflow">See the workflow</a></li>
-        </ul>
+      <section class="organ" id="eyes" aria-labelledby="eyes-title">
+        <div class="organ__head"><h2 id="eyes-title">Eyes</h2><p>They notice the small thing that costs a lot. Trained on interfaces, kept sharp with a camera.</p></div>
+        <div class="lens" data-lens aria-hidden="true"></div>
+        <ul class="facts"><li><b>+€400k a month</b><span>from one interface change I spotted at Admirals.</span></li><li><b>3× the clicks</b><span>after I led the redesign of the Admirals website.</span></li><li><b>Photo and video</b><span>I shoot too, including paid commercial work.</span></li></ul>
+      </section>
+
+      <section class="organ" id="brain" aria-labelledby="brain-title">
+        <div class="organ__head"><h2 id="brain-title">Brain</h2><p>It works out why people leave and what to change first. Turn the knob to run it on a bad sign-up form.</p></div>
+        <div class="knob">
+          <div class="knob__text" aria-live="polite"><p class="knob__line" data-line>This sign-up loses 82 of 100 people.</p><p class="knob__note" data-note>Turn the knob to fix it.</p></div>
+          <div class="knob__stage" data-device><div class="knob__turn" role="slider" tabindex="0" aria-label="Fix the sign-up form" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="This sign-up loses 82 of 100 people."></div></div>
+          <p class="knob__note" style="text-align:center">The form is a demo with made-up numbers. These are real:</p>
+        </div>
+        <ul class="facts"><li><b>−67% cost per customer</b><span>at Admirals, with better customer journeys as part of the reason.</span></li><li><b>+28% onboarding</b><span>at Pettable, within three months.</span></li><li><b>−18% churn</b><span>at Pettable, by stepping in at the moment people were about to leave.</span></li></ul>
+      </section>
+
+      <section class="organ" id="hands" aria-labelledby="hands-title">
+        <div class="organ__head"><h2 id="hands-title">Hands</h2><p>They finish what the brain starts: design systems, prototypes and, with AI, the working product.</p></div>
+        <div class="made"><a class="media" href="/work/subskim/" aria-label="Subskim case study"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-subskim-poster.jpg" width="1280" height="640" style="object-position:36% 50%" aria-hidden="true"><source data-src="/assets/card-subskim.mp4" type="video/mp4"></video></a><div class="media media--phone"><picture><source type="image/webp" srcset="/assets/subskim-mobile-720.webp"><img src="/assets/subskim-mobile.jpg" width="1033" height="2000" alt="Subskim on a phone: monthly spend and upcoming charges" loading="lazy"></picture></div></div>
+        <ul class="facts"><li><b>Subskim</b><span>is live. I came up with it, designed it and built it alone, with AI.</span></li><li><b>6 developers to 1</b><span>I moved web production at Admirals to two designers with Claude and one developer.</span></li><li><b>Payment cards</b><span>I have designed physical ones too, in metal.</span></li></ul>
+      </section>
+
+      <section class="versions" id="work" aria-labelledby="work-title">
+        <h2 id="work-title">Versions</h2>
+        <ol>
+          <li><a class="version" href="/work/subskim/"><time datetime="2026">2026</time><div><strong>Subskim</strong><span>Added code. Idea, design and build of a live product, solo with AI.</span></div><span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-subskim-poster.jpg" width="1280" height="640" style="object-position:36% 50%" aria-hidden="true"><source data-src="/assets/card-subskim.mp4" type="video/mp4"></video></span></a></li>
+          <li><a class="version" href="/work/admirals/"><time datetime="2024">2024</time><div><strong>Admirals</strong><span>Added growth. Customer acquisition cost down 67%, first-time deposits up 16%.</span></div><span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-admirals-poster.jpg" width="1120" height="712" style="object-position:50% 50%" aria-hidden="true"><source data-src="/assets/card-admirals.mp4" type="video/mp4"></video></span></a></li>
+          <li><a class="version" href="/work/mechanism/"><time datetime="2021">2021</time><div><strong>Mechanism Ventures</strong><span>Added multitasking. Four products at four stages, two of them launched from zero.</span></div><span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/tile-mechanism-poster.jpg" width="640" height="1000" style="object-position:50% 3%" aria-hidden="true"><source data-src="/assets/tile-mechanism.mp4" type="video/mp4"></video></span></a></li>
+          <li><a class="version" href="/work/metamap/"><time datetime="2018">2018</time><div><strong>MetaMap</strong><span>Added team mode. Five designers, twelve developers and a pivot from 2 checks to 15+.</span></div><span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-metamap-poster.jpg" width="960" height="540" style="object-position:0 50%" aria-hidden="true"><source data-src="/assets/card-metamap.mp4" type="video/mp4"></video></span></a></li>
+          <li><a class="version" href="/work/fundraise-up/"><time datetime="2017">2017</time><div><strong>Fundraise Up</strong><span>First release. Founding designer of a donation form that converted 2.8× better.</span></div><span class="media"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-fundraise-up-poster.jpg" width="1120" height="700" style="object-position:50% 50%" aria-hidden="true"><source data-src="/assets/card-fundraise-up.mp4" type="video/mp4"></video></span></a></li>
+        </ol>
+      </section>
+
+      <section class="specs" id="specs" aria-labelledby="specs-title">
+        <h2 id="specs-title">Tech specs</h2>
+        <dl>
+          <div><dt>Role</dt><dd>Product designer and Head of Design, 9+ years</dd></div>
+          <div><dt>Domains</dt><dd>Fintech, trading, identity verification, payments, nonprofits</dd></div>
+          <div><dt>Team mode</dt><dd>Works alone, or leads. Largest team so far: five designers and twelve developers.</dd></div>
+          <div><dt>Measures</dt><dd>A/B tests, behavioral analytics, unit economics</dd></div>
+          <div><dt>Tools</dt><dd>Figma, Claude, Codex, Webflow, Shopify</dd></div>
+          <div><dt>Languages</dt><dd>English (C1), Russian (native)</dd></div>
+          <div><dt>Location</dt><dd>Tbilisi, GMT+4. Remote worldwide, or relocation to Singapore, Dubai, London or the US.</dd></div>
+          <div><dt>Known limits</dt><dd>No office politics. If the problem is the product and not the design, I will say so.</dd></div>
+        </dl>
+        <div class="actions"><a class="btn btn--quiet" href="/Pavel_Rysych_CV.pdf" target="_blank" rel="noopener">Full specs (CV)</a></div>
       </section>
 
       <section class="said" id="recommendations" aria-labelledby="quotes-title">
-        <h2 id="quotes-title">What colleagues say</h2>
+        <h2 id="quotes-title">Reviews</h2>
         <div class="columns">
           <figure>
             <blockquote><p>“Pavel is one of the best designers I worked with in my life. He is extremely talented and has a unique ability to transform complex ideas into graphics.”</p></blockquote>
@@ -121,6 +131,12 @@
             <figcaption>Celestin Soubrier<span>Chief Growth Officer, MetaMap</span></figcaption>
           </figure>
         </div>
+      </section>
+
+
+      <section class="trial" aria-labelledby="trial-title">
+        <h2 id="trial-title">Try it for 5 days.</h2>
+        <div><p>A funnel audit: I find where your product loses money and give your team the fixes, in order. $3,000, fixed.</p><div class="actions"><a class="btn" href="/funnel-audit/">See the funnel audit</a></div></div>
       </section>
 
       <section class="contact" id="contact" aria-labelledby="contact-title">

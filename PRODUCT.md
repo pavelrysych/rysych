@@ -33,7 +33,7 @@ Experience across design, product, and growth lets him connect design decisions 
 ## Capabilities and Constraints
 
 - Static site: `index.html`, `style.css`, `home.js`, `site.js`, `404.html`, the service page `funnel-audit/`; case pages in `work/subskim`, `work/admirals`, `work/mechanism`, `work/metamap`, `work/fundraise-up`. No framework or build step; deployed on Vercel from GitHub main (`vercel.json` for URLs and caching, `.vercelignore` keeps working docs out of the deployment).
-- Homepage sections: statement hero with the portrait photograph, Selected work (five projects linking straight to their cases), How I work, colleague quotes, Contact. Header: name, Work, About, Contact; CV and social links in the footer.
+- Homepage: Pavel as a product. Portrait with three parts to zoom into, then Eyes (3D lens), Brain (3D knob demo), Hands (Subskim), Versions (career, links to cases), Tech specs (CV facts), Reviews, a 5-day trial (funnel audit), Contact. Every number comes from the CV or a case; the knob demo is labelled as made up.
 - AI projects are presented as standalone projects without employer attribution.
 - Public contact email: rysych@gmail.com.
 - Work format: remote preferred; open to relocation to Singapore, Dubai, London, or the US.
