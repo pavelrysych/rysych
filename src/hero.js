@@ -4,9 +4,9 @@ const photo = hero.querySelector('.pic'), title = hero.querySelector('[data-titl
 const parts = [...hero.querySelectorAll('.part')];
 const rest = { title: title.innerHTML, text: text.innerHTML };
 const SAY = {
-  eyes: { at: [.7085, .354], zoom: 2.5, title: 'Eyes', text: 'Notice the small thing that costs a lot.', dark: false },
-  brain: { at: [.7085, .29], zoom: 1.9, title: 'Brain', text: 'Works out why people leave, and what that costs.', dark: false },
-  hands: { at: [.713, .762], zoom: 2.2, title: 'Hands', text: 'Design it, then build it.', dark: true },
+  eyes: { at: [.7085, .354], zoom: 2.5, title: 'Eyes', text: 'Notice the small thing that costs a lot.' },
+  brain: { at: [.7085, .29], zoom: 1.9, title: 'Brain', text: 'Works out why people leave, and what that costs.' },
+  hands: { at: [.713, .762], zoom: 2.2, title: 'Hands', text: 'Design it, then build it.' },
 };
 let open = null;
 const show = (id) => {
@@ -14,7 +14,6 @@ const show = (id) => {
   const s = SAY[open];
   parts.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.part === open)));
   hero.classList.toggle('is-in', Boolean(s));
-  hero.classList.toggle('is-dark', Boolean(s?.dark));
   title.innerHTML = s ? s.title : rest.title;
   text.innerHTML = s ? s.text : rest.text;
   more.hidden = !s;

@@ -1,12 +1,9 @@
 # Design System: rysych.com
 
-White page, black type, one typeface. The work is the only colour.
+Pavel as a product, in a minimal Japanese near-future: black ground, one red, large calm objects.
 
-- Files: `style.css` is the only stylesheet. `site.js` runs the films and the motion switch, `home.js` the copy-email button.
-- Homepage: the portrait is the product shot; two 3D objects (lens, knob) are built from `src/home.js` with three.js and esbuild into `device.js`. Copy reads like calm product copy; the joke is in the frame, never in the facts.
-- Colour: #fff ground, #000 text, #666 secondary text, #f3f3f3 fill for buttons and picture grounds. No accent hue, rules, frames, shadows, glows or gradients.
-- Type: Geist variable, self-hosted. Headings 500 with tight tracking (-0.04em), body 400. Sentence case everywhere. No mono, no uppercase labels, no small labels above headings.
-- Layout: 1200px page. Text in cases sits in one centred 42rem column; pictures and films run the full page width. Space separates sections.
-- Shape: pictures have a 14-24px radius, buttons are pills. Text blocks never sit in cards.
-- Motion: only the product films, muted and looping, governed by the header switch and by reduced motion.
-- Figures come before their label. Company results that are not Pavel's own stay marked "For context, not credit".
+- Files: `style.css` for every page; `device.css` and `device.js` for the homepage. `device.js` is built from `src/home.js` with three.js and esbuild.
+- Colour: #000 ground, #f3f1ee text, #9b9a98 secondary, #161616 fills, #ff3a24 red. Red marks one thing per view: the disc, a kanji, the active part, the step to fix.
+- Type: Geist for everything. Zen Kaku Gothic New, cut down to three glyphs, for 目 (eye), 脳 (brain), 手 (hand). No other Japanese, no decorative text, no neon signs, no glitch effects.
+- Pictures: `assets/cyber-*` are generated (Higgsfield), the portrait from Pavel's own photograph with a new background and light. Objects sit on pure black so they join the page.
+- Copy: calm product copy. The joke is in the frame, never in the facts. Every number comes from the CV or a case; the knob demo says it is made up.

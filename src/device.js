@@ -10,7 +10,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- The story: five positions, an illustration rather than data ---------- */
 const STEPS = [
-  { kept: 18, line: 'This sign-up loses 82 of 100 people.', note: 'Turn the knob to fix it.' },
+  { kept: 18, line: 'This sign-up loses 82 of 100 people.', note: 'Turn the knob to see how the brain works.' },
   { kept: 44, line: 'Ask for 4 things, not 14.', note: 'Now it loses 56.' },
   { kept: 62, line: 'One question at a time.', note: 'Now it loses 38.' },
   { kept: 70, line: 'Say what the button does.', note: 'Now it loses 30.' },
@@ -60,18 +60,18 @@ const draw = () => {
   c.globalAlpha = p.a; const ink = Math.round(p.ink); c.fillStyle = `rgb(${ink},${ink},${ink})`; box(p.x, p.y, p.w, p.h, p.h * .22); c.fill();
   c.fillStyle = '#fff'; c.textAlign = 'center'; type(p.size); c.fillText(step > 2 ? 'Continue to payment' : 'Submit', p.x + p.w / 2, p.y + p.h / 2 + p.size * .35); c.textAlign = 'left';
   p = parts.bar;
-  if (p.a > .01) for (let i = 0; i < 4; i += 1) { c.globalAlpha = p.a; c.fillStyle = i ? '#e4e4e4' : '#c4592a'; box(p.x + i * (p.w + 14) / 4, p.y, (p.w - 42) / 4, p.h, 7); c.fill(); }
+  if (p.a > .01) for (let i = 0; i < 4; i += 1) { c.globalAlpha = p.a; c.fillStyle = i ? '#e4e4e4' : '#ff3a24'; box(p.x + i * (p.w + 14) / 4, p.y, (p.w - 42) / 4, p.h, 7); c.fill(); }
   p = parts.wait;
   if (p.a > .01) {
     const t = calm.matches ? 2.6 : clock % 4.4, k = Math.min(1, t / 1.9), fill = 1 - (1 - k) ** 2, done = Math.min(1, Math.max(0, (t - 1.95) / .28));
     c.textAlign = 'center';
     c.globalAlpha = p.a * (1 - done);
     c.fillStyle = '#e8e8e8'; box(300, 520, 600, 26, 13); c.fill();
-    c.fillStyle = '#c4592a'; box(300, 520, Math.max(26, 600 * fill), 26, 13); c.fill();
+    c.fillStyle = '#ff3a24'; box(300, 520, Math.max(26, 600 * fill), 26, 13); c.fill();
     c.fillStyle = '#000'; type(56); c.fillText(k < .55 ? 'Saving your details' : 'Almost there', 600, 440);
     c.globalAlpha = p.a * done;
     const r = 92 * (.7 + .3 * done);
-    c.fillStyle = '#c4592a'; c.beginPath(); c.arc(600, 410, r, 0, 7); c.fill();
+    c.fillStyle = '#ff3a24'; c.beginPath(); c.arc(600, 410, r, 0, 7); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 17; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(558, 413); c.lineTo(588, 443); c.lineTo(644, 378); c.stroke();
     c.fillStyle = '#000'; type(86); c.fillText('You’re in', 600, 635);
   }
@@ -112,13 +112,13 @@ const start = () => {
   };
   const blast = noise(256, () => { const v = 118 + Math.random() * 40; return [v, v, v]; });
   blast.wrapS = blast.wrapT = T.RepeatWrapping; blast.repeat.set(1.1, 1.1);
-  const metal = new T.MeshPhysicalMaterial({ color: 0xaeb0ae, metalness: 1, roughness: .38, bumpMap: blast, bumpScale: .5 });
+  const metal = new T.MeshPhysicalMaterial({ color: 0x55565a, metalness: 1, roughness: .36, bumpMap: blast, bumpScale: .5 });
   const glass = new T.MeshPhysicalMaterial({ color: 0x030303, roughness: .3, specularIntensity: .5 });
-  const copper = new T.MeshPhysicalMaterial({ color: 0xc9622f, metalness: 1, roughness: .3 });
+  const copper = new T.MeshPhysicalMaterial({ color: 0xd62a14, metalness: .9, roughness: .3 });
   // turned metal: the grain runs round the axis, so highlights fan out from the centre
   const grain = noise(512, (x, y) => { const a = Math.atan2(255.5 - y, x - 255.5) + Math.PI / 2; return [128 + 127 * Math.cos(a), 128 + 127 * Math.sin(a), 255]; });
   const rings = noise(512, (() => { const r = Array.from({ length: 400 }, () => 150 + Math.random() * 60); return (x, y) => { const v = r[Math.floor(Math.hypot(x - 255.5, y - 255.5))]; return [v, v, v]; }; })());
-  const turned = new T.MeshPhysicalMaterial({ color: 0xdf7a45, metalness: 1, roughness: .4, roughnessMap: rings, anisotropy: .85, anisotropyMap: grain });
+  const turned = new T.MeshPhysicalMaterial({ color: 0xf0391f, metalness: .9, roughness: .4, roughnessMap: rings, anisotropy: .85, anisotropyMap: grain });
 
   const screenTex = new T.CanvasTexture(paper);
   screenTex.colorSpace = T.SRGBColorSpace; screenTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -141,7 +141,7 @@ const start = () => {
     const k = 40, pad = blur * 4.6, cv = document.createElement('canvas');
     cv.width = (w + pad * 2) * k; cv.height = (h + pad * 2) * k;
     const x = cv.getContext('2d'), off = cv.width * 2;
-    x.shadowColor = `rgba(20,16,12,${alpha})`; x.shadowBlur = blur * k * 1.7; x.shadowOffsetX = off; x.fillStyle = '#000';
+    x.shadowColor = `rgba(0,0,0,${alpha})`; x.shadowBlur = blur * k * 1.7; x.shadowOffsetX = off; x.fillStyle = '#000';
     x.beginPath(); x.roundRect(pad * k - off, pad * k, w * k, h * k, r * k); x.fill();
     const m = new T.Mesh(new T.PlaneGeometry(w + pad * 2, h + pad * 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, toneMapped: false }));
     m.material.map.colorSpace = T.SRGBColorSpace;
@@ -197,7 +197,7 @@ const start = () => {
   /* ---------- Motion: one loop that sleeps when everything has arrived ---------- */
   const ANGLE = (s) => (120 - s * 60) * Math.PI / 180;
   let angle = ANGLE(0), speed = 0, held = null, lit = 0, lean = [0, 0], leanTo = [0, 0], raf = 0, last = 0, seen = true;
-  const on = new T.Color(4, 1.25, .28).convertSRGBToLinear ? new T.Color(1, .36, .06) : new T.Color(1, .4, .1), off = new T.Color(.085, .08, .075), mix = new T.Color();
+  const on = new T.Color(4, 1.25, .28).convertSRGBToLinear ? new T.Color(1, .05, .02) : new T.Color(1, .4, .1), off = new T.Color(.085, .08, .075), mix = new T.Color();
   const tick = (now) => {
     raf = 0;
     const dt = Math.min(.034, (now - last) / 1000 || .016); last = now; clock += dt;
