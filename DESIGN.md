@@ -4,6 +4,7 @@ One signal travels through Pavel. The homepage is a film that the scroll plays: 
 
 - Rule of light: outside the body it is white, still and daylit. Inside it is black and everything is live.
 - Film: `src/film.js` maps scroll (in screens) to frames in `assets/film/` (`-d-` wide, `-m-` phone; phones load every second frame). Flights are frames at 1920; every rest inside a scene is a living loop (`-x` 2560 for large screens, `-d` 1920, `-m` phone), never a frozen picture. Never enlarge a picture past its own pixels: a closer view gets its own close-up. Never leave an object alone on white for more than a beat. `src/current.js` draws the arcs and the wires between chapters. Reduced motion shows one still per scene.
+- It plays by itself in one take, about two minutes: `FLY` lists the flights (video, `-x`/`-d`/`-m`), everything between them moves at `PACE`. The reader's scroll always wins and the film resumes after it; the header button pauses. Nothing interrupts the film: the knob, the work and Subskim come after it. The body appears once, at the start; organs are joined by a flash of current.
 - The figure is an original anatomical vinyl toy, half open. No borrowed characters or their marks.
 - Files: `style.css` for every page; `device.css` and `device.js` for the homepage. `device.js` is built from `src/home.js` with three.js and esbuild.
 - Colour: #fff ground, #0b0b0b text, #6b6d6f secondary, #f4f5f5 fills, #e0301e red. Red marks a fault (the lamps, the step to fix). Electric blue #2f6bff marks the current, homepage only.
