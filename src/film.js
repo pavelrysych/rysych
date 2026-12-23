@@ -13,7 +13,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const part = (v, a, b) => clamp((v - a) / (b - a));
 const ease = (t) => t * t * (3 - 2 * t);
 
-const COUNT = { open: 65, eye: 65, tv: 65, nerve: 77, organs: 65, lift: 65, muscle: 65, hand: 65 };
+const COUNT = { nerve: 77, door: 77 }; // every other clip has 65 frames
 const reels = {};
 const picture = (src) => { const i = new Image(); i.decoding = 'async'; i.src = src; return i; };
 const ready = (i) => i && i.complete && i.naturalWidth > 0;
@@ -21,13 +21,13 @@ const ready = (i) => i && i.complete && i.naturalWidth > 0;
 // Coarse frames first, so an early scroll already has something to show.
 const load = (name) => {
   if (reels[name]) return reels[name].done;
-  const n = COUNT[name], order = [], seen = new Set();
+  const n = COUNT[name] || 65, order = [], seen = new Set();
   for (const step of calm ? [n - 1] : thin ? [16, 8, 4, 2] : [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
   const reel = reels[name] = { frames: Array(n) };
   let next = 0;
   const pull = async () => {
     while (next < order.length) {
-      const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=1`);
+      const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=2`);
       await img.decode().catch(() => {});
       reel.frames[i] = img;
       wake();
@@ -86,54 +86,88 @@ const step = (s, img, e) => {
   return [ox + x * k, oy + y * k, w * k, h * k];
 };
 
-const iris = { img: null };
-const room = document.querySelector('[data-room]');
+// Phone: the camera flies into a white object until the inside fills the screen.
+const dive = (s, img, t, k0, mid, right = false) => {
+  const e = ease(part(t, .04, .42)), lo = s.w * k0 / 1920, hi = Math.max(s.h / 1080, s.w / 810), z = lo * (hi / lo) ** e;
+  const w = img.naturalWidth * z, h = img.naturalHeight * z, x = s.w * .5 + (right ? (s.w * .5 - 960 * lo) * (1 - e) : 0) - w / 2, y = s.h * (.5 + (mid - .5) * (1 - e)) - h / 2;
+  s.c.fillStyle = '#fff'; s.c.fillRect(0, 0, s.w, s.h); s.c.drawImage(img, x, y, w, h);
+  if (y > 0) for (const [p, q] of [[y - 1, y + h * .14], [y + h + 1, y + h * .9]]) {
+    const g = s.c.createLinearGradient(0, p, 0, q); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0');
+    s.c.fillStyle = g; s.c.fillRect(0, Math.min(p, q), s.w, Math.abs(q - p));
+  }
+};
+
+// Wherever the camera rests, a 2.5K still replaces the frame.
+const stills = {};
+const still = (name) => { const i = stills[name] ||= picture(`${at}${name}-${set}.webp?v=2`); if (!ready(i)) i.onload ||= wake; return ready(i) ? i : null; };
+const rest = (s, name, a, draw) => { const i = a > 0 && still(name); if (i) { s.c.globalAlpha = Math.min(1, a); draw(i); s.c.globalAlpha = 1; } };
+
+// Living scenes: short loops that play while the camera stays inside.
+const loops = {};
+const loop = (name) => {
+  if (loops[name]) return loops[name];
+  const v = loops[name] = document.createElement('video');
+  v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.src = `${at}${name}-${set}.mp4?v=2`; v.addEventListener('loadeddata', wake);
+  document.querySelector('.film__stage').append(v);
+  return v;
+};
+const paused = () => calm || document.querySelector('.motion-toggle.is-paused');
+const live = (s, name, fallback, a = 1) => {
+  const v = loop(name);
+  s.playing = name;
+  if (!paused()) s.live = true;
+  if (v.readyState > 1) { s.c.globalAlpha = a; cover(s, v); s.c.globalAlpha = 1; } else if (fallback) cover(s, fallback);
+};
+
 const PUPIL = { x: tall ? .488 : .495, y: .481, r: .104 }; // centre, and radius as a share of the picture's height
 
 const SCENES = {
-  // you → his eye → a winter evening in 2001 → through the television → up the nerve → the brain
+  // you → the shell comes off → his eye → a winter evening → through the television → up the nerve → the brain
   sight(s, q0) {
-    const c = s.c;
-    if (q0 < 2.2) { // the shell comes off
-      const img = frame('open', part(q0, .3, 1.7));
-      if (img) cover(s, img, tall ? .5 : .7, tall ? .5 : .7);
-      return Boolean(img);
+    const c = s.c, right = (i) => cover(s, i, tall ? .5 : .7, tall ? .5 : .7);
+    if (q0 < 2.3) {
+      const t = part(q0, .3, 1.7), img = frame('open', t);
+      if (img) right(img);
+      rest(s, 'hero', 1 - part(q0, .3, .36), right); rest(s, 'parts', part(q0, 1.68, 1.78), right);
+      return Boolean(img || still('hero'));
     }
     const p = q0 - 2.2;
     if (p < 2.3) {
-      const t = part(p, .1, 2.3), img = frame('eye', t);
-      if (img) cover(s, img, tall ? .5 : .5 + .2 * (1 - t), tall ? .5 : .5 + .2 * (1 - t));
+      const t = part(p, .1, 2.2), img = frame('eye', t), at = (i) => cover(s, i, tall ? .5 : .5 + .2 * (1 - t), tall ? .5 : .5 + .2 * (1 - t));
+      if (img) at(img);
+      rest(s, 'parts', 1 - part(p, .1, .16), at); rest(s, 'iris', part(p, 2.18, 2.28), at);
       return Boolean(img);
     }
+    const room = loop('room');
     if (p < 3.4) {
-      const t = part(p, 2.3, 3.4), k = 1 + 13 * t ** 2.6, img = ready(iris.img) ? iris.img : frame('eye', 1);
+      const t = part(p, 2.3, 3.4), k = 1 + 13 * t ** 2.6, img = still('iris') || frame('eye', 1);
       if (!img) return false;
       const z = Math.max(s.w / img.naturalWidth, s.h / img.naturalHeight) * k, ih = img.naturalHeight;
       const cx = s.w * (.5 + (PUPIL.x - .5) * (1 - t)), cy = s.h * .5 + (PUPIL.y - .5) * ih * z / k * (1 - t);
       c.drawImage(img, cx - PUPIL.x * img.naturalWidth * z, cy - PUPIL.y * ih * z, img.naturalWidth * z, ih * z);
       const r = PUPIL.r * ih * z * .97;
+      s.playing = 'room'; if (!paused()) s.live = true;
       if (room.readyState > 1 && t > .08) {
         c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip();
         c.globalAlpha = part(t, .08, .4);
         const q = Math.min(1, Math.max(.62 + .38 * ease(t), 2.06 * r / s.h, 2.06 * r / s.w)); // the room always fills the pupil
-        c.translate(cx * (1 - q), cy * (1 - q)); c.scale(q, q); cover(s, room, tall ? .5 : .5);
+        c.translate(cx * (1 - q), cy * (1 - q)); c.scale(q, q); cover(s, room);
         c.restore();
         const g = c.createRadialGradient(cx, cy, r * .55, cx, cy, r * 1.01); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000');
         c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r * 1.01, 0, 7); c.fill();
       }
       return true;
     }
-    if (p < 5.4) {
-      if (room.readyState > 1) cover(s, room); else { const i = frame('tv', 0); if (i) cover(s, i); }
-      return true;
-    }
+    if (p < 5.4) { live(s, 'room', frame('tv', 0)); return true; }
     if (p < 7.2) {
       const t = part(p, 5.4, 7.2), img = frame('tv', t);
       if (img) cover(s, img);
-      if (t < .06 && room.readyState > 1) { c.globalAlpha = 1 - t / .06; cover(s, room); c.globalAlpha = 1; }
+      if (t < .06) live(s, 'room', null, 1 - t / .06);
       return true;
     }
-    const img = frame('nerve', part(p, 7.2, 9.3)); if (img) cover(s, img, .5, .5, 1 + .25 * part(p, 9.3, 10.2) ** 2, .5);
+    const on = (i) => cover(s, i, .5, .5, 1 + .25 * part(p, 9.3, 10.2) ** 2), img = frame('nerve', part(p, 7.2, 9.2)); if (img) on(img);
+    rest(s, 'brain', part(p, 9.18, 9.3), on);
     if (p > 9) { // the node in the middle keeps firing
       const m = Math.min(s.w, s.h);
       for (let i = 0; i < 3; i++) { const a = Math.random() * 6.3; bolt(c, s.w / 2, s.h / 2, s.w / 2 + Math.cos(a) * m * .5, s.h / 2 + Math.sin(a) * m * .42, { width: 1.6, colour: '#cfe0ff', glow: '#4d86ff' }); }
@@ -147,44 +181,78 @@ const SCENES = {
     }
     return true;
   },
-  // out of the brain, back into the white room
+  // out of the brain, back in through its labyrinth, to the wall; the wall opens
   brain(s, p) {
-    const img = s.still ||= picture(tall ? '/assets/part-brain-1200.webp' : '/assets/part-brain-2400.webp');
-    if (!ready(img)) { img.onload = wake; return false; }
-    const c = s.c, t = 1 - (1 - part(p, 0, 1.1)) ** 3, base = tall ? s.w / img.naturalWidth * 1.85 : Math.min(s.w / img.naturalWidth, s.h * .92 / img.naturalHeight);
-    const z = base * (1 + 5.5 * (1 - t)), fx = .44 + (.5 - .44) * t, fy = .43 + .06 * t, w = img.naturalWidth * z, h = img.naturalHeight * z;
-    const x = s.w / 2 - fx * w, y = s.h * (tall ? .42 : .47) - fy * h;
-    c.fillStyle = '#fff'; c.fillRect(0, 0, s.w, s.h);
-    c.globalAlpha = part(p, 0, .3); c.drawImage(img, x, y, w, h); c.globalAlpha = 1;
-    if (p > .5) { // thinking is visible from outside
-      s.live = true;
-      const on = [[.31, .42], [.37, .3], [.46, .23], [.56, .24], [.65, .33], [.705, .46], [.66, .6], [.55, .64]];
-      const i = Math.floor(performance.now() / 420) % on.length, a = on[i], b = on[(i + 2) % on.length];
-      if (performance.now() % 420 < 260) bolt(c, x + a[0] * w, y + a[1] * h, x + b[0] * w, y + b[1] * h, { width: 1.8 });
+    const c = s.c;
+    if (p < 1.9) {
+      const img = s.still ||= picture(tall ? '/assets/part-brain-1200.webp' : '/assets/part-brain-2400.webp');
+      if (!ready(img)) { img.onload = wake; return false; }
+      const t = 1 - (1 - part(p, 0, 1)) ** 3, back = tall ? 0 : ease(part(p, 1.55, 1.9)), full = Math.max(s.w / img.naturalWidth, s.h / img.naturalHeight);
+      const base = tall ? s.w / img.naturalWidth * 1.85 : full * (.8 + .2 * back), z = base * (1 + 5.5 * (1 - t)), fx = .44 + .06 * t, fy = .43 + .07 * t, w = img.naturalWidth * z, h = img.naturalHeight * z;
+      const x = s.w / 2 - fx * w, y = s.h * (tall ? .42 : .43 + .07 * back) - fy * h;
+      c.fillStyle = '#fff'; c.fillRect(0, 0, s.w, s.h);
+      c.globalAlpha = part(p, 0, .3); c.drawImage(img, x, y, w, h); c.globalAlpha = 1;
+      if (p > .5 && p < 1.6) { // thinking is visible from outside
+        s.live = true;
+        const on = [[.31, .42], [.37, .3], [.46, .23], [.56, .24], [.65, .33], [.705, .46], [.66, .6], [.55, .64]];
+        const i = Math.floor(performance.now() / 420) % on.length, a = on[i], b = on[(i + 2) % on.length];
+        if (performance.now() % 420 < 260) bolt(c, x + a[0] * w, y + a[1] * h, x + b[0] * w, y + b[1] * h, { width: 1.8 });
+      }
+      return true;
     }
+    if (p < 4.1) {
+      const t = part(p, 1.9, 3.2), img = frame('maze', t); if (!img) return false;
+      if (tall) dive(s, img, t, 1.85, .42); else cover(s, img);
+      rest(s, 'wall', part(p, 3.18, 3.3), (i) => cover(s, i));
+      return true;
+    }
+    const img = frame('door', part(p, 4.1, 5.6)); if (!img) return false;
+    cover(s, img); rest(s, 'wall', 1 - part(p, 4.1, 4.16), (i) => cover(s, i));
     return true;
   },
+  // the ear and the mouth leave the body; behind the mouth is a room full of people
   voice(s, p) {
-    const t = part(p, .15, 1.9), img = frame('organs', t); if (!img) return false;
-    const [x, y, w, h] = tall ? turn(s, img, t, 1.16, .42, .36) : step(s, img, ease(part(t, .72, 1)));
-    if (t >= 1) { // the talk goes on
-      s.live = true;
-      const n = performance.now();
-      if (n % 1500 < 700) for (const k of [.44, .5, .55]) bolt(s.c, x + .625 * w, y + .53 * h, x + (.4 + .02 * Math.sin(n / 90 + k * 40)) * w, y + k * h, { width: 1.5, rough: .16, forks: 1 });
+    if (p < 2.2) {
+      const t = part(p, .1, 1.5), img = frame('organs', t); if (!img) return false;
+      const e = ease(part(t, .72, 1)) * (1 - ease(part(p, 1.9, 2.2)));
+      const [x, y, w, h] = tall ? turn(s, img, t, 1.16, .42, .36) : step(s, img, e);
+      if (!tall && t >= 1) { const i = still('voice'); if (i) step(s, i, e); }
+      if (t >= 1) { // the talk goes on
+        s.live = true;
+        const n = performance.now();
+        if (n % 1500 < 700) for (const k of [.44, .5, .55]) bolt(s.c, x + .625 * w, y + .53 * h, x + (.4 + .02 * Math.sin(n / 90 + k * 40)) * w, y + k * h, { width: 1.5, rough: .16, forks: 1 });
+      }
+      return true;
     }
+    const t = part(p, 2.2, 3.5), img = frame('stage', t); if (!img) return false;
+    if (t < 1) { if (tall) dive(s, img, t, 1.16, .42); else cover(s, img); } else live(s, 'talk', img);
     return true;
   },
+  // the muscle leaves the arm, contracts, and we go in to the people who pull
   muscle(s, p) {
-    if (p < 1.9) { const t = part(p, .15, 1.9), img = frame('lift', t); if (!img) return false; if (tall) turn(s, img, t, 1.02 * 1920 / 810, .4); else cover(s, img); return true; }
-    const img = frame('muscle', part(p, 2.1, 3.6)); if (!img) return false;
-    if (tall) fit(s, img, 1.02, .5, .4); else cover(s, img); return true;
+    if (p < 1.7) { const t = part(p, .1, 1.5), img = frame('lift', t); if (!img) return false; if (tall) turn(s, img, t, 1.02 * 1920 / 810, .4); else cover(s, img); return true; }
+    if (p < 2.9) { const img = frame('muscle', part(p, 1.7, 2.7)); if (!img) return false; if (tall) fit(s, img, 1.02, .5, .4); else cover(s, img); return true; }
+    const t = part(p, 2.9, 4.2), img = frame('crew', t); if (!img) return false;
+    if (t < 1) { if (tall) dive(s, img, t, 1.02 * 1920 / 810, .4); else cover(s, img); } else live(s, 'crew', img);
+    return true;
   },
+  // sparks build the studio on the palm; at the desk are the same hands, under the same light
   hand(s, p) {
-    const img = frame('hand', part(p, .2, 1.8)); if (!img) return false;
-    if (tall) fit(s, img, 1.08, 1, .56); else cover(s, img, 1, 1); return true;
+    if (p < 1.9) {
+      const t = part(p, .1, 1.3), img = frame('hand', t); if (!img) return false;
+      if (tall) fit(s, img, 1.08, 1, .56); else { cover(s, img); rest(s, 'palm', part(p, 1.28, 1.4), (i) => cover(s, i)); }
+      return true;
+    }
+    const t = part(p, 1.9, 3.2), img = frame('desk', t); if (!img) return false;
+    if (t < 1) { if (tall) dive(s, img, t, 1.08, .56, true); else cover(s, img); return true; }
+    live(s, 'desk', img);
+    rest(s, 'kid', Math.min(part(p, 4, 4.25), 1 - part(p, 4.85, 5.1)), (i) => cover(s, i));
+    return true;
   },
 };
-const NEEDS = { sight: ['open', 'eye', 'tv', 'nerve'], brain: [], voice: ['organs'], muscle: ['lift', 'muscle'], hand: ['hand'] };
+const NEEDS = { sight: ['open', 'eye', 'tv', 'nerve'], brain: ['maze', 'door'], voice: ['organs', 'stage'], muscle: ['lift', 'muscle', 'crew'], hand: ['hand', 'desk'] };
+const AHEAD = { sight: ['hero', 'parts', 'iris', 'brain'], brain: ['wall'], voice: tall ? [] : ['voice'], muscle: [], hand: tall ? ['kid'] : ['palm', 'kid'] };
+const LOOPS = { sight: 'room', voice: 'talk', muscle: 'crew', hand: 'desk' };
 
 /* ---------- Scroll ---------- */
 
@@ -216,12 +284,8 @@ const tick = () => {
     if (calm) s.p = s.stops.reduce((m, v) => Math.abs(v - goal) < Math.abs(m - goal) ? v : m, 0);
     else { s.p = s.p === null ? goal : s.p + (goal - s.p) * .22; if (Math.abs(goal - s.p) < .0008) s.p = goal; else again = true; }
     const seen = box.top < innerHeight && box.bottom > 0;
-    s.live = false;
+    s.live = false; s.playing = null;
     if (seen && s.w) { s.c.globalAlpha = 1; if (SCENES[s.name](s, s.p)) s.root.classList.add('is-ready'); }
-    if (s.name === 'sight') {
-      const inside = seen && s.p > 4.4 && s.p < 7.8;
-      if (inside && !calm && !document.querySelector('.motion-toggle.is-paused')) { if (room.paused) room.play().catch(() => {}); again = true; } else if (!room.paused) room.pause();
-    }
     for (const b of s.beats) {
       const o = Math.min(b.a <= 0 ? 1 : part(s.p, b.a, b.a + .22), 1 - part(s.p, b.b - .22, b.b));
       b.el.style.opacity = o; b.el.style.transform = calm ? '' : `translateY(${(s.p < (b.a + b.b) / 2 ? 1 : -1) * (1 - o) * 26}px)`;
@@ -229,6 +293,8 @@ const tick = () => {
     }
     if (s.live && seen && !calm) again = true;
   }
+  const now = films.map((s) => s.near && s.playing).filter(Boolean);
+  for (const [name, v] of Object.entries(loops)) { if (now.includes(name) && !paused()) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
   if (again) requestAnimationFrame(tick); else running = false;
 };
 function wake() { if (!running) { running = true; requestAnimationFrame(tick); } }
@@ -238,14 +304,12 @@ const watch = new IntersectionObserver((list) => {
   for (const e of list) {
     const s = films.find((f) => f.root === e.target);
     s.near = e.isIntersecting;
-    if (s.near) (async () => { for (const n of NEEDS[s.name]) await load(n); })();
+    if (s.near) (async () => { AHEAD[s.name].forEach(still); if (LOOPS[s.name]) loop(LOOPS[s.name]); for (const n of NEEDS[s.name]) await load(n); })();
   }
   wake();
 }, { rootMargin: '200% 0px' });
 
 if (films.length) {
-  iris.img = picture(`${at}iris-${set}.webp?v=1`);
-  room.src = `${at}room-${set}.mp4?v=1`;
   films.forEach((s) => watch.observe(s.root));
   addEventListener('scroll', wake, { passive: true });
   let width = innerWidth;

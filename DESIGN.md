@@ -1,9 +1,9 @@
 # Design System: rysych.com
 
-One signal travels through Pavel. The homepage is a film that the scroll plays: the shell of a vinyl figure comes off, the camera enters his eye, a winter evening of childhood, the television, the nerve, the brain, then the ears and mouth, the muscle and the hands. It ends with the offer.
+One signal travels through Pavel. The homepage is a film that the scroll plays: the shell of a vinyl figure comes off, the camera enters his eye, a winter evening of childhood, the television, the nerve, the brain, then the ears and mouth, the muscle and the hands. Every organ is a door: the camera goes in and lands in a living scene (a crowd at a wall that opens, a team at night, a crew on a rope, the desk). The desk repeats the childhood room shot for shot. It ends with the offer.
 
 - Rule of light: outside the body it is white, still and daylit. Inside it is black and everything is live.
-- Film: `src/film.js` maps scroll (in screens) to frames in `assets/film/` (`-d-` wide, `-m-` phone; phones load every second frame). `src/current.js` draws the arcs and the wires between chapters. Reduced motion shows one still per scene.
+- Film: `src/film.js` maps scroll (in screens) to frames in `assets/film/` (`-d-` wide, `-m-` phone; phones load every second frame). Flights are frames at 1920, rests are 2560 stills or 1080p loops. Never leave an object alone on white for more than a beat. `src/current.js` draws the arcs and the wires between chapters. Reduced motion shows one still per scene.
 - The figure is an original anatomical vinyl toy, half open. No borrowed characters or their marks.
 - Files: `style.css` for every page; `device.css` and `device.js` for the homepage. `device.js` is built from `src/home.js` with three.js and esbuild.
 - Colour: #fff ground, #0b0b0b text, #6b6d6f secondary, #f4f5f5 fills, #e0301e red. Red marks a fault (the lamps, the step to fix). Electric blue #2f6bff marks the current, homepage only.

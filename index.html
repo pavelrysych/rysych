@@ -15,13 +15,13 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=5">
     <link rel="manifest" href="/site.webmanifest?v=4">
     <link rel="preload" href="/assets/fonts/geist-var-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 9/10)" href="/assets/film/hero-m.webp?v=1">
-    <link rel="preload" as="image" type="image/webp" media="(min-aspect-ratio: 9/10)" href="/assets/film/hero-d.webp?v=1">
+    <link rel="preload" as="image" type="image/webp" media="(max-aspect-ratio: 9/10)" href="/assets/film/hero-m.webp?v=2">
+    <link rel="preload" as="image" type="image/webp" media="(min-aspect-ratio: 9/10)" href="/assets/film/hero-d.webp?v=2">
     <link rel="stylesheet" href="/style.css?v=3">
-    <link rel="stylesheet" href="/device.css?v=11">
+    <link rel="stylesheet" href="/device.css?v=12">
     <script src="/site.js?v=21" defer></script>
     <script src="/home.js?v=23" defer></script>
-    <script src="/device.js?v=10" type="module"></script>
+    <script src="/device.js?v=11" type="module"></script>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="Pavel Rysych">
@@ -55,9 +55,8 @@
     <main id="main">
       <section class="film film--sight" data-film="sight" data-stops="0 1.9 6.2 9.1 11.4" aria-label="How I work, from the eye to the brain">
         <div class="film__stage">
-          <picture class="film__still"><source type="image/webp" media="(max-aspect-ratio: 9/10)" srcset="/assets/film/hero-m.webp?v=1"><img src="/assets/film/hero-d.webp?v=1" width="2560" height="1440" alt="A 3D figure of Pavel Rysych in a black jacket, standing in a white room in front of a large round window" fetchpriority="high"></picture>
+          <picture class="film__still"><source type="image/webp" media="(max-aspect-ratio: 9/10)" srcset="/assets/film/hero-m.webp?v=2"><img src="/assets/film/hero-d.webp?v=2" width="2560" height="1440" alt="A 3D figure of Pavel Rysych in a black jacket, standing in a white room in front of a large round window" fetchpriority="high"></picture>
           <canvas aria-hidden="true"></canvas>
-          <video data-room muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
           <div class="beat beat--open" data-in="0" data-out=".75"><h1>One designer.<br>All parts included.</h1><p>I’m Pavel Rysych. Scroll to see how I work.</p><div class="actions"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn btn--quiet" href="/funnel-audit/">Funnel audit, $3,000</a></div></div>
           <div class="beat beat--parts" data-in="1.3" data-out="2.6"><h2>Ten years of work, seen from the inside.</h2></div>
           <h2 class="beat beat--eyes" data-in="2.75" data-out="3.7">It starts in the eyes.</h2>
@@ -68,40 +67,38 @@
         </div>
       </section>
 
-      <section class="film film--brain" id="brain" data-film="brain" data-stops="1.2" aria-labelledby="brain-title">
+      <section class="film film--brain" id="brain" data-film="brain" data-stops="1 3.6 6" aria-label="The brain">
         <div class="film__stage">
           <canvas aria-hidden="true"></canvas>
-          <div class="beat beat--foot" data-in=".75"><h2 id="brain-title">The brain finds the wall.</h2><p>10 years of funnels: donations, sign-ups, identity checks, first deposits, subscriptions.</p></div>
+          <div class="beat beat--foot" data-in=".6" data-out="1.65"><h2>The brain goes looking.</h2><p>10 years of funnels: donations, sign-ups, identity checks, first deposits, subscriptions.</p></div>
+          <div class="beat beat--low beat--light" data-in="3.05" data-out="4.25"><h2>This is where they stop.</h2><p>One field too many. A good passport the check refuses. A price that shows up too late.</p></div>
+          <div class="beat beat--low beat--light" data-in="5.2"><h2>So I open the wall.</h2><p>+€400k a month at Admirals from one change to the interface. +28% onboarding and −18% churn at Pettable.</p></div>
         </div>
       </section>
-      <section class="after" aria-label="How the brain works">
+      <section class="after" aria-label="Try it">
         <div class="knob">
           <div class="knob__text" aria-live="polite"><p class="knob__line" data-line>This sign-up loses 82 of 100 people.</p><p class="knob__note" data-note>Turn the knob to see how it thinks.</p></div>
           <div class="knob__stage" data-device><div class="knob__turn" role="slider" tabindex="0" aria-label="Fix the sign-up form" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="This sign-up loses 82 of 100 people."></div></div>
-          <p class="knob__note" style="text-align:center">The form is a demo with made-up numbers. These are real:</p>
-        </div>
-        <ul class="facts"><li><b>+€400k a month</b><span>from one interface change I spotted at Admirals.</span></li><li><b>+28% onboarding</b><span>at Pettable, within three months.</span></li><li><b>−18% churn</b><span>at Pettable, by stepping in at the moment people were about to leave.</span></li></ul>
-      </section>
-
-      <canvas class="wire" data-wire aria-hidden="true"></canvas>
-
-      <section class="film film--voice" id="voice" data-film="voice" data-stops="1.9" aria-labelledby="voice-title">
-        <div class="film__stage">
-          <canvas aria-hidden="true"></canvas>
-          <div class="beat beat--foot" data-in="1.55"><h2 id="voice-title">Then it has to be said out loud.</h2><p>To founders, developers, marketers and traders, in English or Russian. The ears go first. A fix nobody agreed on does not ship.</p></div>
+          <p class="knob__note" style="text-align:center">This form is a demo and its numbers are made up. The ones in the film are real.</p>
         </div>
       </section>
-      <section class="after" aria-label="Who I have worked with">
-        <ul class="facts"><li><b>17 people</b><span>in the largest team I have led: five designers and twelve developers.</span></li><li><b>Series B</b><span>I directed the marketing and investor materials at MetaMap.</span></li><li><b>AI workshops</b><span>I taught other departments at Admirals to automate their own work.</span></li></ul>
-      </section>
 
-      <canvas class="wire" data-wire aria-hidden="true"></canvas>
-
-      <section class="film film--muscle" id="work" data-film="muscle" data-stops="1.9 3.6" aria-labelledby="work-title">
+      <section class="film film--voice" id="voice" data-film="voice" data-stops="1.7 4 5.2" aria-label="Ears and mouth">
         <div class="film__stage">
           <canvas aria-hidden="true"></canvas>
-          <div class="beat beat--side" data-in="1.5" data-out="2.75"><h2 id="work-title">Now it takes strength.</h2></div>
-          <div class="beat beat--side" data-in="2.8"><h2>Five companies built this muscle.</h2></div>
+          <div class="beat beat--foot" data-in="1.15" data-out="2.2"><h2>Then it has to be said out loud.</h2><p>To founders, developers, marketers and traders, in English or Russian. The ears go first.</p></div>
+          <div class="beat beat--low beat--light" data-in="3.5" data-out="4.5"><h2>Somebody always disagrees.</h2><p>Good. A fix nobody argued with is a fix nobody read.</p></div>
+          <div class="beat beat--low beat--light" data-in="4.6"><h2>I stay until it is their idea too.</h2><p>17 people at MetaMap: five designers and twelve developers. Later, whole departments at Admirals in my AI workshops.</p></div>
+        </div>
+      </section>
+
+      <section class="film film--muscle" id="work" data-film="muscle" data-stops="1.6 2.7 4.7 5.6" aria-label="Work">
+        <div class="film__stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="beat beat--side" data-in="1.2" data-out="2.15"><h2>Now it takes strength.</h2></div>
+          <div class="beat beat--side" data-in="2.2" data-out="3.1"><h2>One idea, and a lot of pulling.</h2></div>
+          <div class="beat beat--low beat--light" data-in="4.1" data-out="4.95"><h2>Every fix is heavier than it looks.</h2></div>
+          <div class="beat beat--low beat--light" data-in="5.05"><h2>Five companies, one rope.</h2><p>Fundraise Up, MetaMap, Mechanism Ventures, Admirals. And Subskim, where I pulled it by myself.</p></div>
         </div>
       </section>
       <section class="versions after" aria-label="Work">
@@ -114,18 +111,19 @@
         </ol>
       </section>
 
-      <canvas class="wire" data-wire aria-hidden="true"></canvas>
-
-      <section class="film film--hand" id="hands" data-film="hand" data-stops="1.8" aria-labelledby="hands-title">
+      <section class="film film--hand" id="hands" data-film="hand" data-stops="1.4 3.6 4.5 5.8" aria-label="Hands">
         <div class="film__stage">
           <canvas aria-hidden="true"></canvas>
-          <div class="beat beat--top" data-in="0" data-out="1"><h2 id="hands-title">And the signal reaches the hands.</h2></div>
-          <div class="beat beat--top" data-in="1.1"><h2>They build it.</h2><p>Interfaces, photographs and, with AI, the working product.</p></div>
+          <div class="beat beat--top" data-in="0" data-out=".75"><h2>And the signal reaches the hands.</h2></div>
+          <div class="beat beat--top" data-in=".95" data-out="1.95"><h2>They build it.</h2><p>Interfaces, photographs and, with AI, the working product.</p></div>
+          <div class="beat beat--low beat--light" data-in="3.15" data-out="4.05"><h2>The same hands.</h2></div>
+          <div class="beat beat--low beat--light" data-in="4.1" data-out="4.95"><h2>The same blue light.</h2></div>
+          <div class="beat beat--low beat--light" data-in="5.05"><h2>Now it ships.</h2><p>A 2.8× better donation form at Fundraise Up. A web team of two designers with Claude and one developer instead of six at Admirals.</p></div>
         </div>
       </section>
       <section class="after" aria-label="Made by hand">
+        <h2 class="off-desk">Subskim came off that desk.</h2>
         <div class="made"><a class="media" href="/work/subskim/" aria-label="Subskim case study"><video data-case-autoplay data-case-lazy muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" data-poster="/assets/card-subskim-poster.jpg" width="1280" height="640" style="object-position:36% 50%" aria-hidden="true"><source data-src="/assets/card-subskim.mp4" type="video/mp4"></video></a><div class="media media--phone"><picture><source type="image/webp" srcset="/assets/subskim-mobile-720.webp"><img src="/assets/subskim-mobile.jpg" width="1033" height="2000" alt="Subskim on a phone: monthly spend and upcoming charges" loading="lazy"></picture></div></div>
-        <ul class="facts"><li><b>Subskim</b><span>is live. I came up with it, designed it and built it.</span></li><li><b>2.8× donations</b><span>from the form I designed at Fundraise Up.</span></li><li><b>6 developers to 1</b><span>I moved web production at Admirals to two designers with Claude and one developer.</span></li></ul>
       </section>
 
       <section class="said" id="recommendations" aria-labelledby="quotes-title">
@@ -162,7 +160,7 @@
       </section>
 
       <section class="plug" aria-labelledby="plug-title">
-        <picture><source type="image/webp" media="(max-aspect-ratio: 9/10)" srcset="/assets/film/brain-m.webp?v=1"><img src="/assets/film/brain-d.webp?v=1" width="2560" height="1440" alt="" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/webp" media="(max-aspect-ratio: 9/10)" srcset="/assets/film/brain-m.webp?v=2"><img src="/assets/film/brain-d.webp?v=2" width="2560" height="1440" alt="" loading="lazy" decoding="async"></picture>
         <div><h2 id="plug-title">Plug me into your product.</h2><p>A funnel audit takes 5 days and costs $3,000, fixed. I find where the product loses money and give your team the fixes, in order.</p><div class="actions"><a class="btn" href="/funnel-audit/">See the funnel audit</a><a class="btn btn--glass" href="mailto:rysych@gmail.com">Email me</a></div></div>
       </section>
 
