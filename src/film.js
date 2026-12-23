@@ -122,6 +122,17 @@ const live = (s, name, fallback, a = 1) => {
 
 const PUPIL = { x: tall ? .488 : .495, y: .481, r: .104 }; // centre, and radius as a share of the picture's height
 
+// The brain seen from its labyrinth (p = 0) to the whole object (p = 1).
+let organ;
+const whole = () => { organ ||= picture(tall ? '/assets/part-brain-1200.webp' : '/assets/part-brain-2400.webp'); if (!ready(organ)) organ.onload ||= wake; return ready(organ) ? organ : null; };
+const outOf = (s, img, p, back) => {
+  const t = 1 - (1 - part(p, 0, 1)) ** 3, full = Math.max(s.w / img.naturalWidth, s.h / img.naturalHeight);
+  const z = (tall ? s.w / img.naturalWidth * 1.85 : full * (.8 + .2 * back)) * (1 + 5.5 * (1 - t)), w = img.naturalWidth * z, h = img.naturalHeight * z;
+  const x = s.w / 2 - (.44 + .06 * t) * w, y = s.h * (tall ? .42 : .43 + .07 * back) - (.43 + .07 * t) * h;
+  s.c.drawImage(img, x, y, w, h);
+  return [x, y, w, h];
+};
+
 const SCENES = {
   // you → the shell comes off → his eye → a winter evening → through the television → up the nerve → the brain
   sight(s, q0) {
@@ -173,11 +184,13 @@ const SCENES = {
       for (let i = 0; i < 3; i++) { const a = Math.random() * 6.3; bolt(c, s.w / 2, s.h / 2, s.w / 2 + Math.cos(a) * m * .5, s.h / 2 + Math.sin(a) * m * .42, { width: 1.6, colour: '#cfe0ff', glow: '#4d86ff' }); }
       s.live = true;
     }
-    const w = part(p, 9.75, 10.2);
+    const w = part(p, 9.8, 10.25);
     if (w) {
       const g = c.createRadialGradient(s.w / 2, s.h / 2, 0, s.w / 2, s.h / 2, Math.hypot(s.w, s.h) * (.05 + 1.1 * w));
       g.addColorStop(0, '#fff'); g.addColorStop(.6, `rgba(255,255,255,${clamp(w * 1.6)})`); g.addColorStop(1, `rgba(255,255,255,${w * w})`);
       c.fillStyle = g; c.fillRect(0, 0, s.w, s.h);
+      const inside = whole(); // the labyrinth shows through the flash, so the screen is never blank
+      if (inside) { c.globalAlpha = part(w, .45, 1); outOf(s, inside, 0, 0); c.globalAlpha = 1; }
     }
     return true;
   },
@@ -185,13 +198,9 @@ const SCENES = {
   brain(s, p) {
     const c = s.c;
     if (p < 1.9) {
-      const img = s.still ||= picture(tall ? '/assets/part-brain-1200.webp' : '/assets/part-brain-2400.webp');
-      if (!ready(img)) { img.onload = wake; return false; }
-      const t = 1 - (1 - part(p, 0, 1)) ** 3, back = tall ? 0 : ease(part(p, 1.55, 1.9)), full = Math.max(s.w / img.naturalWidth, s.h / img.naturalHeight);
-      const base = tall ? s.w / img.naturalWidth * 1.85 : full * (.8 + .2 * back), z = base * (1 + 5.5 * (1 - t)), fx = .44 + .06 * t, fy = .43 + .07 * t, w = img.naturalWidth * z, h = img.naturalHeight * z;
-      const x = s.w / 2 - fx * w, y = s.h * (tall ? .42 : .43 + .07 * back) - fy * h;
+      const img = whole(); if (!img) return false;
       c.fillStyle = '#fff'; c.fillRect(0, 0, s.w, s.h);
-      c.globalAlpha = part(p, 0, .3); c.drawImage(img, x, y, w, h); c.globalAlpha = 1;
+      const [x, y, w, h] = outOf(s, img, p, tall ? 0 : ease(part(p, 1.55, 1.9)));
       if (p > .5 && p < 1.6) { // thinking is visible from outside
         s.live = true;
         const on = [[.31, .42], [.37, .3], [.46, .23], [.56, .24], [.65, .33], [.705, .46], [.66, .6], [.55, .64]];
@@ -283,6 +292,8 @@ const tick = () => {
     const box = s.root.getBoundingClientRect(), goal = Math.max(0, -box.top / s.h);
     if (calm) s.p = s.stops.reduce((m, v) => Math.abs(v - goal) < Math.abs(m - goal) ? v : m, 0);
     else { s.p = s.p === null ? goal : s.p + (goal - s.p) * .22; if (Math.abs(goal - s.p) < .0008) s.p = goal; else again = true; }
+    // The brain film lies under the first one, already in place, and takes over the moment the flash is done.
+    if (s.name === 'sight') { const over = !calm && box.bottom <= s.h + 1; s.root.style.visibility = over ? 'hidden' : ''; if (over) for (const b of s.beats) b.el.style.visibility = 'hidden'; }
     const seen = box.top < innerHeight && box.bottom > 0;
     s.live = false; s.playing = null;
     if (seen && s.w) { s.c.globalAlpha = 1; if (SCENES[s.name](s, s.p)) s.root.classList.add('is-ready'); }
@@ -304,7 +315,7 @@ const watch = new IntersectionObserver((list) => {
   for (const e of list) {
     const s = films.find((f) => f.root === e.target);
     s.near = e.isIntersecting;
-    if (s.near) (async () => { AHEAD[s.name].forEach(still); if (LOOPS[s.name]) loop(LOOPS[s.name]); for (const n of NEEDS[s.name]) await load(n); })();
+    if (s.near) (async () => { if (s.name === 'sight') whole(); AHEAD[s.name].forEach(still); if (LOOPS[s.name]) loop(LOOPS[s.name]); for (const n of NEEDS[s.name]) await load(n); })();
   }
   wake();
 }, { rootMargin: '200% 0px' });
