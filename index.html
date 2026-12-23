@@ -14,11 +14,12 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/favicon.svg?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=3">
     <link rel="manifest" href="/site.webmanifest?v=3">
-    <link rel="preload" as="image" type="image/webp" imagesrcset="/assets/hero-hills-800.webp 800w, /assets/hero-hills-1280.webp 1280w, /assets/hero-hills-2000.webp 2000w" imagesizes="(max-width: 1264px) 94vw, 1200px" fetchpriority="high">
     <link rel="preload" href="/assets/fonts/geist-var-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/style.css?v=1">
+    <link rel="stylesheet" href="/device.css?v=1">
     <script src="/site.js?v=21" defer></script>
     <script src="/home.js?v=23" defer></script>
+    <script src="/device.js?v=1" defer></script>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="Pavel Rysych">
@@ -50,14 +51,44 @@
     </header>
 
     <main id="main">
-      <section class="hero">
-        <h1>I’m Pavel Rysych. I design onboarding and payment flows, build design systems and lead teams.</h1>
-        <p class="hero__intro">Product designer with 9+ years of experience, based in Tbilisi. I led design at Admirals, Mechanism Ventures and MetaMap, and was the founding designer at Fundraise Up.</p>
-        <div class="actions"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn btn--quiet" href="/Pavel_Rysych_CV.pdf" target="_blank" rel="noopener">View CV</a></div>
-        <picture class="media hero__photo">
-          <source type="image/webp" srcset="/assets/hero-hills-800.webp 800w, /assets/hero-hills-1280.webp 1280w, /assets/hero-hills-2000.webp 2000w" sizes="(max-width: 1264px) 94vw, 1200px">
-          <img src="/assets/hero-hills-2000.jpg" width="2000" height="1333" alt="Pavel Rysych in a black jacket and round glasses, standing on a green hillside in mountain fog" fetchpriority="high" decoding="async">
-        </picture>
+      <section class="stage" aria-label="Introduction">
+        <div class="stage__top">
+          <p class="stage__line" data-line aria-live="polite">This sign-up loses <b>82</b> of every 100 people. Fix it.</p>
+          <div class="stage__who">
+            <h1>Pavel Rysych, product designer</h1>
+            <p>I fix onboarding and payment flows. Turn the dial, pull the fader and see how.</p>
+            <div class="actions"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn btn--quiet" href="#work">See work</a></div>
+          </div>
+        </div>
+        <div class="device" data-device role="group" aria-label="A device that repairs a sign-up form">
+          <div class="screen"><div class="screen__glass">
+            <div class="form"><div class="form__steps" aria-hidden="true"></div><p class="form__title"></p><div class="form__fields" aria-hidden="true"></div><button class="form__go" type="button">Submit</button></div>
+            <div class="form__wait" hidden></div>
+            <div class="form__film" hidden><video muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true"></video></div>
+          </div></div>
+          <div class="panel">
+            <div class="lamps"><canvas aria-hidden="true"></canvas></div>
+            <div class="controls">
+              <div class="control">
+                <div class="dial" role="slider" tabindex="0" aria-label="Screens" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span class="dial__ticks" aria-hidden="true"></span><span class="dial__base"></span><span class="dial__cap"></span><span class="dial__mark"></span></div>
+                <p class="control__name" data-steps>1 screen</p>
+              </div>
+              <div class="control">
+                <div class="fader" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Fields" aria-valuemin="3" aria-valuemax="14" aria-valuenow="14"><span class="fader__slot"></span><span class="fader__cap"></span></div>
+                <p class="control__name" data-fields>14 fields</p>
+              </div>
+              <div class="control switches">
+                <button class="switch" type="button" role="switch" aria-checked="false" data-key="words"><span class="switch__body"></span><span class="control__name">Clear button</span></button>
+                <button class="switch" type="button" role="switch" aria-checked="false" data-key="wait"><span class="switch__body"></span><span class="control__name">Friendly wait</span></button>
+              </div>
+            </div>
+            <div class="pads" role="group" aria-label="What the device shows"><button class="pad" type="button" data-pad="" aria-pressed="true">Demo</button><button class="pad" type="button" data-pad="subskim" aria-pressed="false">Subskim</button><button class="pad" type="button" data-pad="admirals" aria-pressed="false">Admirals</button><button class="pad" type="button" data-pad="mechanism" aria-pressed="false">Mechanism</button><button class="pad" type="button" data-pad="metamap" aria-pressed="false">MetaMap</button><button class="pad" type="button" data-pad="fundraise-up" aria-pressed="false">Fundraise Up</button></div>
+          </div>
+        </div>
+        <div class="stage__foot">
+          <p class="stage__note" data-note></p>
+          <button class="btn btn--quiet" type="button" data-sound aria-pressed="false" hidden>Turn sound on</button>
+        </div>
       </section>
 
       <section class="work" id="work" aria-labelledby="work-title">
@@ -89,6 +120,10 @@
       <section class="about" id="about" aria-labelledby="about-title">
         <h2 id="about-title">Make the important decision obvious.</h2>
         <p class="about__lede">Get close to the customer, make the important decision obvious and keep the experience coherent as the business grows. That is how I work with startups today.</p>
+        <picture class="media about__photo">
+          <source type="image/webp" srcset="/assets/hero-hills-800.webp 800w, /assets/hero-hills-1280.webp 1280w, /assets/hero-hills-2000.webp 2000w" sizes="(max-width: 1264px) 94vw, 1200px">
+          <img src="/assets/hero-hills-2000.jpg" width="2000" height="1333" alt="Pavel Rysych in a black jacket and round glasses, standing on a green hillside in mountain fog" loading="lazy" decoding="async">
+        </picture>
         <ul class="columns">
           <li><h3>Clear direction</h3><p>At Admirals: experienced traders over “easy start” promises, client value over head counts.</p><a href="/work/admirals/#admirals-strategy">Read about the strategy</a></li>
           <li><h3>Ownership</h3><p>A design team rebuilt around senior designers who own decisions and execution.</p><a href="/work/admirals/#admirals-team">See how the team changed</a></li>
