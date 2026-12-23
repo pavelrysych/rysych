@@ -28,18 +28,19 @@ const load = (name) => {
   const pull = async () => {
     while (next < order.length) {
       const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=2`);
-      await img.decode().catch(() => {});
       reel.frames[i] = img;
+      await new Promise((ok) => { img.onload = img.onerror = ok; });
       wake();
     }
   };
-  reel.done = Promise.all(Array.from({ length: 6 }, pull));
+  reel.done = Promise.all(Array.from({ length: 12 }, pull));
   return reel.done;
 };
 const frame = (name, t) => {
   const f = reels[name]?.frames;
   if (!f) return null;
-  const want = Math.round(clamp(t) * (f.length - 1));
+  const want = Math.round(clamp(t) * (f.length - 1)), way = Math.sign(want - (f.last ?? want));
+  if (want !== f.last) { f.last = want; for (let k = 1; way && k < 6; k++) f[want + way * k]?.decode?.().catch(() => {}); } // decode ahead of the scroll
   for (let d = 0; d < f.length; d++) { if (ready(f[want - d])) return f[want - d]; if (ready(f[want + d])) return f[want + d]; }
   return null;
 };
@@ -102,23 +103,21 @@ const stills = {};
 const still = (name) => { const i = stills[name] ||= picture(`${at}${name}-${set}.webp?v=2`); if (!ready(i)) i.onload ||= wake; return ready(i) ? i : null; };
 const rest = (s, name, a, draw) => { const i = a > 0 && still(name); if (i) { s.c.globalAlpha = Math.min(1, a); draw(i); s.c.globalAlpha = 1; } };
 
-// Living scenes: short loops that play while the camera stays inside.
+// Living scenes: short loops, shown as real video above the canvas, each in its own stage.
+const sharp = !tall && innerWidth * (devicePixelRatio || 1) > 1950 && !thin;
 const loops = {};
+const HOME = { room: 'sight', maze: 'brain', wall: 'brain', gate: 'brain', talk: 'voice', crew: 'muscle', desk: 'hand', kid: 'hand' };
 const loop = (name) => {
   if (loops[name]) return loops[name];
   const v = loops[name] = document.createElement('video');
   v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-  v.src = `${at}${name}-${set}.mp4?v=2`; v.addEventListener('loadeddata', wake);
-  document.querySelector('.film__stage').append(v);
+  v.src = `${at}${name === 'kid' ? 'room' : name}-${sharp ? 'x' : set}.mp4?v=4`; v.addEventListener('loadeddata', wake);
+  document.querySelector(`[data-film=${HOME[name]}] .film__stage`).append(v);
   return v;
 };
 const paused = () => calm || document.querySelector('.motion-toggle.is-paused');
-const live = (s, name, fallback, a = 1) => {
-  const v = loop(name);
-  s.playing = name;
-  if (!paused()) s.live = true;
-  if (v.readyState > 1) { s.c.globalAlpha = a; cover(s, v); s.c.globalAlpha = 1; } else if (fallback) cover(s, fallback);
-};
+const run = (name, show) => { const v = loop(name); v.want = show; return v; }; // show: opacity, or 0 when the canvas draws it
+const live = (s, name, fallback, a = 1) => { if (fallback) cover(s, fallback); const v = run(name, a); if (v.readyState < 2) v.want = 0; };
 
 const PUPIL = { x: tall ? .488 : .495, y: .481, r: .104 }; // centre, and radius as a share of the picture's height
 
@@ -130,6 +129,14 @@ const outOf = (s, img, p, back) => {
   const z = (tall ? s.w / img.naturalWidth * 1.85 : full * (.8 + .2 * back)) * (1 + 5.5 * (1 - t)), w = img.naturalWidth * z, h = img.naturalHeight * z;
   const x = s.w / 2 - (.44 + .06 * t) * w, y = s.h * (tall ? .42 : .43 + .07 * back) - (.43 + .07 * t) * h;
   s.c.drawImage(img, x, y, w, h);
+  const near = still('maze'); // a close-up of its own, laid exactly over the same place
+  if (near) {
+    const box = [x + .30496 * w, y + .2951 * h, .26985 * w, .26961 * h], a = s.c.globalAlpha;
+    s.c.drawImage(near, ...box);
+    const v = p < .45 ? run('maze', 0) : null;
+    if (v && !paused()) s.live = true;
+    if (v && v.readyState > 1 && !calm) { s.c.globalAlpha = a * (1 - part(p, .12, .4)); s.c.drawImage(v, ...box); s.c.globalAlpha = a; }
+  }
   return [x, y, w, h];
 };
 
@@ -158,7 +165,7 @@ const SCENES = {
       const cx = s.w * (.5 + (PUPIL.x - .5) * (1 - t)), cy = s.h * .5 + (PUPIL.y - .5) * ih * z / k * (1 - t);
       c.drawImage(img, cx - PUPIL.x * img.naturalWidth * z, cy - PUPIL.y * ih * z, img.naturalWidth * z, ih * z);
       const r = PUPIL.r * ih * z * .97;
-      s.playing = 'room'; if (!paused()) s.live = true;
+      run('room', 0); if (!paused()) s.live = true;
       if (room.readyState > 1 && t > .08) {
         c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip();
         c.globalAlpha = part(t, .08, .4);
@@ -195,8 +202,8 @@ const SCENES = {
     return true;
   },
   // out of the brain, back in through its labyrinth, to the wall; the wall opens
-  brain(s, p) {
-    const c = s.c;
+  brain(s, at) {
+    const c = s.c, p = Math.max(0, at - .6); // first we just watch them walk
     if (p < 1.9) {
       const img = whole(); if (!img) return false;
       c.fillStyle = '#fff'; c.fillRect(0, 0, s.w, s.h);
@@ -213,10 +220,12 @@ const SCENES = {
       const t = part(p, 1.9, 3.2), img = frame('maze', t); if (!img) return false;
       if (tall) dive(s, img, t, 1.85, .42); else cover(s, img);
       rest(s, 'wall', part(p, 3.18, 3.3), (i) => cover(s, i));
+      if (t >= 1) live(s, 'wall');
       return true;
     }
     const img = frame('door', part(p, 4.1, 5.6)); if (!img) return false;
-    cover(s, img); rest(s, 'wall', 1 - part(p, 4.1, 4.16), (i) => cover(s, i));
+    cover(s, img);
+    if (p > 5.6) live(s, 'gate');
     return true;
   },
   // the ear and the mouth leave the body; behind the mouth is a room full of people
@@ -254,14 +263,16 @@ const SCENES = {
     }
     const t = part(p, 1.9, 3.2), img = frame('desk', t); if (!img) return false;
     if (t < 1) { if (tall) dive(s, img, t, 1.08, .56, true); else cover(s, img); return true; }
-    live(s, 'desk', img);
-    rest(s, 'kid', Math.min(part(p, 4, 4.25), 1 - part(p, 4.85, 5.1)), (i) => cover(s, i));
+    const kid = Math.min(part(p, 4, 4.25), 1 - part(p, 4.85, 5.1)); // for a moment it is the first room again
+    live(s, 'desk', img, 1 - kid);
+    if (kid) { rest(s, 'kid', 1, (i) => cover(s, i)); const v = run('kid', kid); if (v.readyState < 2) v.want = 0; }
+    
     return true;
   },
 };
 const NEEDS = { sight: ['open', 'eye', 'tv', 'nerve'], brain: ['maze', 'door'], voice: ['organs', 'stage'], muscle: ['lift', 'muscle', 'crew'], hand: ['hand', 'desk'] };
-const AHEAD = { sight: ['hero', 'parts', 'iris', 'brain'], brain: ['wall'], voice: tall ? [] : ['voice'], muscle: [], hand: tall ? ['kid'] : ['palm', 'kid'] };
-const LOOPS = { sight: 'room', voice: 'talk', muscle: 'crew', hand: 'desk' };
+const AHEAD = { sight: ['hero', 'parts', 'iris', 'brain', 'maze'], brain: ['wall', 'maze'], voice: tall ? [] : ['voice'], muscle: [], hand: tall ? ['kid'] : ['palm', 'kid'] };
+const LOOPS = { sight: ['room', 'maze'], brain: ['maze', 'wall', 'gate'], voice: ['talk'], muscle: ['crew'], hand: ['desk', 'kid'] };
 
 /* ---------- Scroll ---------- */
 
@@ -287,6 +298,7 @@ const measure = () => {
 let running = false;
 const tick = () => {
   let again = false;
+  for (const v of Object.values(loops)) v.want = null;
   for (const s of films) {
     if (!s.near) continue;
     const box = s.root.getBoundingClientRect(), goal = Math.max(0, -box.top / s.h);
@@ -295,7 +307,7 @@ const tick = () => {
     // The brain film lies under the first one, already in place, and takes over the moment the flash is done.
     if (s.name === 'sight') { const over = !calm && box.bottom <= s.h + 1; s.root.style.visibility = over ? 'hidden' : ''; if (over) for (const b of s.beats) b.el.style.visibility = 'hidden'; }
     const seen = box.top < innerHeight && box.bottom > 0;
-    s.live = false; s.playing = null;
+    s.live = false;
     if (seen && s.w) { s.c.globalAlpha = 1; if (SCENES[s.name](s, s.p)) s.root.classList.add('is-ready'); }
     for (const b of s.beats) {
       const o = Math.min(b.a <= 0 ? 1 : part(s.p, b.a, b.a + .22), 1 - part(s.p, b.b - .22, b.b));
@@ -304,21 +316,37 @@ const tick = () => {
     }
     if (s.live && seen && !calm) again = true;
   }
-  const now = films.map((s) => s.near && s.playing).filter(Boolean);
-  for (const [name, v] of Object.entries(loops)) { if (now.includes(name) && !paused()) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
+  for (const v of Object.values(loops)) {
+    const on = v.want !== null, show = v.want || 0;
+    if (on && v.off !== false) v.currentTime = 0; // starts on the frame the flight ended with
+    v.off = !on;
+    v.style.opacity = show; v.style.zIndex = show ? 1 : -1;
+    if (on && !paused()) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+  }
   if (again) requestAnimationFrame(tick); else running = false;
 };
 function wake() { if (!running) { running = true; requestAnimationFrame(tick); } }
 
-// Frames load when their chapter is two screens away; the first film loads at once, in story order.
+// One clip at a time: first what the reader is at, then the rest of the story in order, before it is needed.
+let filling = false;
+const fill = async () => {
+  if (filling) return;
+  filling = true;
+  for (;;) {
+    const here = films.filter((s) => s.near), rest = thin ? [] : films, next = [...here, ...rest].flatMap((s) => NEEDS[s.name]).find((n) => !reels[n]);
+    if (!next) break;
+    await load(next);
+  }
+  filling = false;
+};
 const watch = new IntersectionObserver((list) => {
   for (const e of list) {
     const s = films.find((f) => f.root === e.target);
     s.near = e.isIntersecting;
-    if (s.near) (async () => { if (s.name === 'sight') whole(); AHEAD[s.name].forEach(still); if (LOOPS[s.name]) loop(LOOPS[s.name]); for (const n of NEEDS[s.name]) await load(n); })();
+    if (s.near) { if (s.name === 'sight') whole(); AHEAD[s.name].forEach(still); LOOPS[s.name].forEach(loop); }
   }
-  wake();
-}, { rootMargin: '200% 0px' });
+  fill(); wake();
+}, { rootMargin: '400% 0px' });
 
 if (films.length) {
   films.forEach((s) => watch.observe(s.root));
