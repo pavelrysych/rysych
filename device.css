@@ -34,19 +34,15 @@ html, body { overflow-x: clip; }
 
 /* ---------- Eyes, brain, hands ---------- */
 
-@font-face { font-family: "Zen Kaku"; src: url("/assets/fonts/zen-kaku-3.woff2?v=3") format("woff2"); font-weight: 300; font-display: swap; }
-.scene { position: relative; overflow: hidden; height: min(100svh, 58vw); min-height: 560px; max-height: 1080px; margin-inline: calc(50% - 50vw); }
-.scene picture, .scene img { width: 100%; height: 100%; }
-.scene img { object-fit: cover; }
-.scene--voice img { transform: translate(10%, -9%) scale(.76); }
-.scene--hands img { transform: translateX(4%); }
-.scene__copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; max-width: calc(var(--page) + 2 * var(--gut)); margin-inline: auto; padding: 0 var(--gut) clamp(28px, 5vw, 64px); }
-.scene__copy h2, .specs h2, .versions h2 { font-size: clamp(56px, 10.5vw, 156px); letter-spacing: -.062em; line-height: .9; }
-.scene__copy p { max-width: 21em; margin-top: 20px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.36; letter-spacing: -.02em; text-wrap: pretty; }
-.kanji { position: absolute; top: clamp(20px, 5vw, 72px); right: max(var(--gut), calc(50vw - var(--page) / 2)); color: var(--red); font: 300 clamp(96px, 14vw, 220px)/1 "Zen Kaku", sans-serif; }
-.scene--voice .kanji { width: 1em; }
-.scene--voice .kanji, .scene--hands .kanji { right: auto; left: max(var(--gut), calc(50vw - var(--page) / 2)); }
-.scene--hands .scene__copy { align-items: flex-start; }
+.scene { margin-inline: calc(50% - 50vw); }
+.scene picture { display: block; height: min(74svh, 54vw); min-height: 420px; }
+.scene img { display: block; width: auto; max-width: 100%; height: 100%; margin-inline: auto; object-fit: contain; }
+.scene:not(.scene--hands) img { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.scene--hands img { margin-right: 0; object-position: right; }
+.scene__copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); align-items: end; gap: 20px clamp(32px, 6vw, 96px); max-width: calc(var(--page) + 2 * var(--gut)); margin: clamp(12px, 2vw, 28px) auto 0; padding-inline: var(--gut); }
+.specs h2, .versions h2 { font-size: clamp(56px, 10.5vw, 156px); letter-spacing: -.062em; line-height: .9; }
+.scene__copy h2 { font-size: clamp(32px, 4vw, 62px); letter-spacing: -.052em; line-height: 1; }
+.scene__copy p { max-width: 24em; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.36; letter-spacing: -.02em; text-wrap: pretty; }
 .organ .facts { margin-top: clamp(44px, 6vw, 88px); }
 .inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 28px clamp(32px, 6vw, 96px); margin-top: clamp(48px, 7vw, 104px); }
 .inside h3 { max-width: 9em; font-size: clamp(30px, 3.7vw, 52px); letter-spacing: -.045em; line-height: 1.06; }
@@ -111,15 +107,14 @@ html, body { overflow-x: clip; }
   .hero__foot .btn, .on-dark .hero .more { background: #fff; color: #000; }
   .hero__tabs { width: 100%; margin: 0; }
   .hero__tabs .part { flex: 1; justify-content: center; padding-inline: 8px; }
-  .facts, .trial { grid-template-columns: minmax(0, 1fr); }
-  .scene { height: 148vw; min-height: 540px; }
-  .scene picture { display: block; height: 72%; }
-  .scene--voice img { object-fit: contain; transform: scale(1.12); }
-  .scene--hands img { object-fit: contain; transform: scale(1.42) translate(-5%, 4%); }
+  .facts, .trial, .scene__copy { grid-template-columns: minmax(0, 1fr); }
+  .scene__copy h2 { font-size: 48px; }
+  .scene picture { height: 92vw; min-height: 0; overflow: hidden; }
+  .scene--eyes img { transform: scale(1.6); }
+  .scene--brain img { transform: scale(1.75); }
+  .scene--voice img { transform: scale(1.12); }
+  .scene--hands img { transform: scale(1.42); transform-origin: right; }
   .hero__tabs .part { padding-inline: 4px; }
-  .kanji { top: 0; font-size: 92px; }
-  .scene--voice .kanji { width: auto; white-space: nowrap; }
-  .scene--voice picture { padding-top: 60px; }
   .inside { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
   .inside dl > div { grid-template-columns: minmax(0, 1fr); }
   .knob__text { text-align: left; min-height: 6.6em; }
