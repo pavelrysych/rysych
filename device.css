@@ -19,7 +19,7 @@ html, body { overflow-x: clip; }
 .is-in .part { opacity: 0; pointer-events: none; }
 .hero__copy { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; max-width: calc(var(--page) + 2 * var(--gut)); margin-inline: auto; padding: clamp(92px, 13svh, 130px) var(--gut) 36px; pointer-events: none; }
 .hero__copy a, .hero__tabs button { pointer-events: auto; }
-.home .hero h1 { max-width: 7.4em; font-size: clamp(42px, 6.3vw, 96px); font-weight: 500; letter-spacing: -.052em; line-height: 1.02; transition: color .5s; }
+.home .hero h1 { max-width: 9em; font-size: clamp(42px, 6.3vw, 96px); font-weight: 500; letter-spacing: -.052em; line-height: 1.02; transition: color .5s; }
 .hero__copy p { max-width: 24em; margin-top: 20px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.42; letter-spacing: -.016em; transition: color .5s; }
 .hero__copy .more { align-self: flex-start; margin-top: 24px; }
 .hero__copy .more[hidden] { display: none; }
@@ -34,20 +34,26 @@ html, body { overflow-x: clip; }
 
 /* ---------- Eyes, brain, hands ---------- */
 
-@font-face { font-family: "Zen Kaku"; src: url("/assets/fonts/zen-kaku-3.woff2?v=2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Zen Kaku"; src: url("/assets/fonts/zen-kaku-3.woff2?v=3") format("woff2"); font-weight: 300; font-display: swap; }
 .scene { position: relative; overflow: hidden; height: min(100svh, 58vw); min-height: 560px; max-height: 1080px; margin-inline: calc(50% - 50vw); }
 .scene picture, .scene img { width: 100%; height: 100%; }
 .scene img { object-fit: cover; }
-.scene--hands img { transform: translateX(7%); }
+.scene--voice img { transform: translate(10%, -9%) scale(.76); }
+.scene--hands img { transform: translateX(4%); }
 .scene__copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; max-width: calc(var(--page) + 2 * var(--gut)); margin-inline: auto; padding: 0 var(--gut) clamp(28px, 5vw, 64px); }
 .scene__copy h2, .specs h2, .versions h2 { font-size: clamp(56px, 10.5vw, 156px); letter-spacing: -.062em; line-height: .9; }
 .scene__copy p { max-width: 21em; margin-top: 20px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.36; letter-spacing: -.02em; text-wrap: pretty; }
-.kanji { position: absolute; top: clamp(20px, 5vw, 72px); right: max(var(--gut), calc(50vw - var(--page) / 2)); color: var(--red); font: 300 clamp(110px, 19vw, 300px)/1 "Zen Kaku", sans-serif; }
-.scene--hands .kanji { right: auto; left: max(var(--gut), calc(50vw - var(--page) / 2)); }
+.kanji { position: absolute; top: clamp(20px, 5vw, 72px); right: max(var(--gut), calc(50vw - var(--page) / 2)); color: var(--red); font: 300 clamp(96px, 14vw, 220px)/1 "Zen Kaku", sans-serif; }
+.scene--voice .kanji { width: 1em; }
+.scene--voice .kanji, .scene--hands .kanji { right: auto; left: max(var(--gut), calc(50vw - var(--page) / 2)); }
 .scene--hands .scene__copy { align-items: flex-start; }
 .organ .facts { margin-top: clamp(44px, 6vw, 88px); }
-.parts { display: block; margin: clamp(48px, 7vw, 110px) calc(50% - 50vw) 0; }
-.parts img { width: 100%; }
+.inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 28px clamp(32px, 6vw, 96px); margin-top: clamp(48px, 7vw, 104px); }
+.inside h3 { max-width: 9em; font-size: clamp(30px, 3.7vw, 52px); letter-spacing: -.045em; line-height: 1.06; }
+.inside dl { display: grid; gap: 20px; padding-top: .35em; }
+.inside dl > div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 2px 24px; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.42; letter-spacing: -.014em; }
+.inside dt { color: var(--soft); }
+.inside dd { text-wrap: pretty; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(28px, 4.5vw, 64px); margin-top: clamp(36px, 5vw, 64px); }
 .facts b { display: block; margin-bottom: 8px; font-size: clamp(28px, 2.9vw, 40px); font-weight: 500; letter-spacing: -.042em; line-height: 1.05; }
 .facts span { display: block; max-width: 27em; color: var(--soft); text-wrap: pretty; }
@@ -108,12 +114,14 @@ html, body { overflow-x: clip; }
   .facts, .trial { grid-template-columns: minmax(0, 1fr); }
   .scene { height: 148vw; min-height: 540px; }
   .scene picture { display: block; height: 72%; }
-  .scene--hands img { transform: none; }
-  .scene--eyes img { object-position: 51% 50%; }
-  .scene--hands img { object-position: 42% 50%; }
-  .kanji { top: 0; font-size: 104px; }
-  .parts { overflow: hidden; }
-  .parts img { width: 170vw; max-width: none; margin-left: -35vw; }
+  .scene--voice img { object-fit: contain; transform: scale(1.12); }
+  .scene--hands img { object-fit: contain; transform: scale(1.42) translate(-5%, 4%); }
+  .hero__tabs .part { padding-inline: 4px; }
+  .kanji { top: 0; font-size: 92px; }
+  .scene--voice .kanji { width: auto; white-space: nowrap; }
+  .scene--voice picture { padding-top: 60px; }
+  .inside { grid-template-columns: minmax(0, 1fr); margin-top: 36px; }
+  .inside dl > div { grid-template-columns: minmax(0, 1fr); }
   .knob__text { text-align: left; min-height: 6.6em; }
   .knob__stage { height: clamp(500px, 146vw, 900px); }
   .knob__stage.no-gl { background-image: url("/assets/device-tall.webp"); }

@@ -4,9 +4,10 @@ const photo = hero.querySelector('.pic'), title = hero.querySelector('[data-titl
 const parts = [...hero.querySelectorAll('.part')];
 const rest = { title: title.innerHTML, text: text.innerHTML };
 const SAY = {
-  eyes: { at: [.7085, .354], zoom: 2.5, title: 'Eyes', text: 'Notice the small thing that costs a lot.' },
-  brain: { at: [.7085, .29], zoom: 1.9, title: 'Brain', text: 'Works out why people leave, and what that costs.' },
-  hands: { at: [.713, .762], zoom: 2.2, title: 'Hands', text: 'Design it, then build it.', dark: true },
+  eyes: { at: [.7065, .35], zoom: 2.7, title: 'Eyes', text: '30 years of looking. They notice the small thing that costs a lot.', link: 'See what is inside the eyes' },
+  brain: { at: [.7065, .29], zoom: 2, title: 'Brain', text: 'Works out why people leave, and what that costs.', link: 'See what is inside the brain' },
+  voice: { at: [.7065, .385], zoom: 2.5, title: 'Ears and mouth', text: 'Listen first, then say it so that everyone understands.', link: 'See who they talk to' },
+  hands: { at: [.708, .765], zoom: 2.3, title: 'Hands', text: 'Draw it, shoot it, build it.', link: 'See what they have made', dark: true },
 };
 let open = null;
 const show = (id) => {
@@ -18,7 +19,7 @@ const show = (id) => {
   title.innerHTML = s ? s.title : rest.title;
   text.innerHTML = s ? s.text : rest.text;
   more.hidden = !s;
-  if (s) { more.href = `#${open}`; more.textContent = `See what the ${open} ${open === 'brain' ? 'does' : 'do'}`; }
+  if (s) { more.href = `#${open}`; more.textContent = s.link; }
   if (!s) { photo.style.transform = ''; photo.style.removeProperty('--z'); return; }
   const w = hero.clientWidth, h = hero.clientHeight, tall = w < 761;
   const x = photo.offsetLeft, y = photo.offsetTop, pw = photo.offsetWidth, ph = photo.offsetHeight, z = tall ? s.zoom * .8 : s.zoom;
