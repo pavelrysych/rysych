@@ -1,11 +1,14 @@
 # Design System: rysych.com
 
-Pavel as a product, a 3D figure and human parts cut open like architectural models, shown with the calm of an expensive private clinic: white ground, one thin red.
+One signal travels through Pavel. The homepage is a film that the scroll plays: the shell of a vinyl figure comes off, the camera enters his eye, a winter evening of childhood, the television, the nerve, the brain, then the ears and mouth, the muscle and the hands. It ends with the offer.
 
+- Rule of light: outside the body it is white, still and daylit. Inside it is black and everything is live.
+- Film: `src/film.js` maps scroll (in screens) to frames in `assets/film/` (`-d-` wide, `-m-` phone; phones load every second frame). `src/current.js` draws the arcs and the wires between chapters. Reduced motion shows one still per scene.
+- The figure is an original anatomical vinyl toy, half open. No borrowed characters or their marks.
 - Files: `style.css` for every page; `device.css` and `device.js` for the homepage. `device.js` is built from `src/home.js` with three.js and esbuild.
-- Colour: #fff ground, #0b0b0b text, #6b6d6f secondary, #f4f5f5 fills, #e0301e red. Red stays thin and rare: a line, the lamps, the step to fix.
+- Colour: #fff ground, #0b0b0b text, #6b6d6f secondary, #f4f5f5 fills, #e0301e red. Red marks a fault (the lamps, the step to fix). Electric blue #2f6bff marks the current, homepage only.
 - Type: Geist for everything. No Japanese characters, no decorative text.
-- Pictures: `assets/hero-3d-*` and `assets/part-*` are generated (Higgsfield); the figure is modelled on Pavel's own photograph. Each part is human, never robotic, and holds a tiny world that says what is inside. Objects sit on pure white so they join the page.
+- Pictures: `assets/film/*`, `assets/hero-3d-2000.jpg` and `assets/part-brain-*` are generated (Higgsfield); the figure is modelled on Pavel's own photograph. Each part is human, never robotic, and holds a tiny world that says what is inside. Objects sit on pure white so they join the page.
 - Copy: calm product copy. The joke is in the frame, never in the facts. Every number comes from the CV or a case; the knob demo says it is made up.
 
 Reference: Japan, Sweden and Norway mean cleanliness and restraint (one object, daylight, empty space, honest materials). They are never quoted literally: no characters, flags, motifs or folklore.
