@@ -16,10 +16,10 @@
     <link rel="manifest" href="/site.webmanifest?v=3">
     <link rel="preload" href="/assets/fonts/geist-var-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/style.css?v=1">
-    <link rel="stylesheet" href="/device.css?v=1">
+    <link rel="stylesheet" href="/device.css?v=2">
     <script src="/site.js?v=21" defer></script>
     <script src="/home.js?v=23" defer></script>
-    <script src="/device.js?v=1" defer></script>
+    <script src="/device.js?v=2" type="module"></script>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="Pavel Rysych">
@@ -51,43 +51,17 @@
     </header>
 
     <main id="main">
-      <section class="stage" aria-label="Introduction">
-        <div class="stage__top">
-          <p class="stage__line" data-line aria-live="polite">This sign-up loses <b>82</b> of every 100 people. Fix it.</p>
-          <div class="stage__who">
-            <h1>Pavel Rysych, product designer</h1>
-            <p>I fix onboarding and payment flows. Turn the dial, pull the fader and see how.</p>
-            <div class="actions"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn btn--quiet" href="#work">See work</a></div>
-          </div>
+      <section class="knob" aria-label="Introduction">
+        <div class="knob__text"><div aria-live="polite">
+          <p class="knob__line" data-line>This sign-up loses 82 of 100 people.</p>
+          <p class="knob__note" data-note>Turn the knob to fix it.</p>
+        </div></div>
+        <div class="knob__stage" data-device>
+          <div class="knob__turn" role="slider" tabindex="0" aria-label="Fix the sign-up form" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-valuetext="This sign-up loses 82 of 100 people."></div>
         </div>
-        <div class="device" data-device role="group" aria-label="A device that repairs a sign-up form">
-          <div class="screen"><div class="screen__glass">
-            <div class="form"><div class="form__steps" aria-hidden="true"></div><p class="form__title"></p><div class="form__fields" aria-hidden="true"></div><button class="form__go" type="button">Submit</button></div>
-            <div class="form__wait" hidden></div>
-            <div class="form__film" hidden><video muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true"></video></div>
-          </div></div>
-          <div class="panel">
-            <div class="lamps"><canvas aria-hidden="true"></canvas></div>
-            <div class="controls">
-              <div class="control">
-                <div class="dial" role="slider" tabindex="0" aria-label="Screens" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span class="dial__ticks" aria-hidden="true"></span><span class="dial__base"></span><span class="dial__cap"></span><span class="dial__mark"></span></div>
-                <p class="control__name" data-steps>1 screen</p>
-              </div>
-              <div class="control">
-                <div class="fader" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Fields" aria-valuemin="3" aria-valuemax="14" aria-valuenow="14"><span class="fader__slot"></span><span class="fader__cap"></span></div>
-                <p class="control__name" data-fields>14 fields</p>
-              </div>
-              <div class="control switches">
-                <button class="switch" type="button" role="switch" aria-checked="false" data-key="words"><span class="switch__body"></span><span class="control__name">Clear button</span></button>
-                <button class="switch" type="button" role="switch" aria-checked="false" data-key="wait"><span class="switch__body"></span><span class="control__name">Friendly wait</span></button>
-              </div>
-            </div>
-            <div class="pads" role="group" aria-label="What the device shows"><button class="pad" type="button" data-pad="" aria-pressed="true">Demo</button><button class="pad" type="button" data-pad="subskim" aria-pressed="false">Subskim</button><button class="pad" type="button" data-pad="admirals" aria-pressed="false">Admirals</button><button class="pad" type="button" data-pad="mechanism" aria-pressed="false">Mechanism</button><button class="pad" type="button" data-pad="metamap" aria-pressed="false">MetaMap</button><button class="pad" type="button" data-pad="fundraise-up" aria-pressed="false">Fundraise Up</button></div>
-          </div>
-        </div>
-        <div class="stage__foot">
-          <p class="stage__note" data-note></p>
-          <button class="btn btn--quiet" type="button" data-sound aria-pressed="false" hidden>Turn sound on</button>
+        <div class="knob__foot">
+          <h1>Pavel Rysych, product designer. <span>I fix onboarding and payment flows. Demo numbers above, real ones below.</span></h1>
+          <div class="actions"><a class="btn" href="mailto:rysych@gmail.com">Email me</a><a class="btn btn--quiet" href="#work">See work</a></div>
         </div>
       </section>
 
