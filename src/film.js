@@ -29,7 +29,7 @@ const load = (name) => {
   let next = 0;
   const pull = async () => {
     while (next < order.length) {
-      const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=6`);
+      const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=7`);
       reel.frames[i] = img;
       await new Promise((ok) => { img.onload = img.onerror = ok; });
       wake();
@@ -122,7 +122,7 @@ const loop = (name) => {
   if (loops[name]) return loops[name];
   const v = loops[name] = document.createElement('video');
   v.muted = v.playsInline = true; v.loop = !FLIGHT.has(name); v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-  const url = `${at}${name === 'kid' ? 'room' : name}-${sharp ? 'x' : set}.mp4?v=6`;
+  const url = `${at}${name === 'kid' ? 'room' : name}-${sharp ? 'x' : set}.mp4?v=7`;
   if (FLIGHT.has(name)) fetch(url).then((r) => r.blob()).then((b) => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = url; }); // wound from memory, so every seek is instant
   else v.src = url;
   v.dataset.clip = name;
