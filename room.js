@@ -103,7 +103,8 @@ void main(){
   gl.uniform1iv(u.S, shots.map((_, i) => i));
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
 
-  const phone = () => innerWidth < 760 || innerWidth / innerHeight < 0.8;
+  const phone = () => { const w = W || innerWidth, h = H || innerHeight; return w < 760 || w / h < 0.8; };
+  let W = 0, H = 0;
   const sharp = innerWidth > 1000 && devicePixelRatio > 1.2;
 
   /* ---------- films as textures: a still first, then the light file, then the full one up close ---------- */
@@ -151,7 +152,7 @@ void main(){
   };
 
   /* ---------- where things stand, and where the camera stands ---------- */
-  let W = 0, H = 0, scale = Math.min(devicePixelRatio || 1, 2), P, poses;
+  let scale = Math.min(devicePixelRatio || 1, 2), P, poses;
   const floor = Math.max(0.8, Math.min(1.3, devicePixelRatio || 1));
   const TAN = Math.tan((32 * Math.PI) / 360);
   const front = (i, share, cx, cy, wide) => {
@@ -162,7 +163,7 @@ void main(){
     return { o: [x + sn * dist, eye, z + cn * dist], yaw: Math.atan2(-sn, -cn), l: [cx, cy - (y - eye) / (dist * TAN)] };
   };
   const layout = () => {
-    W = innerWidth; H = canvas.clientHeight || innerHeight;
+    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
     const m = phone(), asp = W / H;
     if (solo) P = [[0, 0.56, 0, 0]];
     else P = shots.map((_, i) => (m ? [0, 0.56, -i * 1.5, 0] : [i * 1.9, 0.56, -i * 2, -0.12]));
@@ -191,12 +192,16 @@ void main(){
     // each step owns one stretch of scroll; the camera rests for the first and last part of it
     if (solo && phone()) return 0;
     const top = room.getBoundingClientRect().top, n = poses.length - 1;
-    const total = room.offsetHeight - innerHeight;
+    const total = room.offsetHeight - (H || innerHeight);
     return Math.min(n, Math.max(0, (-top / Math.max(1, total)) * n));
   };
   const frame = (now) => {
     requestAnimationFrame(frame);
     if (!seen || document.hidden) return;
+    // browsers can open a tab at one size and settle at another without saying so: trust the canvas itself
+    const cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    if (Math.abs(cw - W) > 0.5 || Math.abs(ch - H) > 0.5) layout();
     const goal = progress();
     if (at < 0) at = goal;
     const dt = Math.min(64, now - prev); prev = now;
@@ -240,14 +245,12 @@ void main(){
   room.classList.add('is-live');
   (room.querySelector('[data-stage]') || room).prepend(canvas);
   layout();
-  let rw = innerWidth, rh = innerHeight;
-  addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 130 && phone()) return; rw = innerWidth; rh = innerHeight; layout(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) screens.forEach((s) => film(s, false)); }).observe(room);
   document.addEventListener('visibilitychange', () => { if (document.hidden) screens.forEach((s) => film(s, false)); });
   document.addEventListener('motionchange', (e) => { paused = e.detail.paused; });
   canvas.addEventListener('webglcontextlost', () => { room.classList.remove('is-live'); canvas.remove(); seen = false; });
   const goTo = (q, smooth) => {
-    const total = room.offsetHeight - innerHeight;
+    const total = room.offsetHeight - (H || innerHeight);
     scrollTo({ top: room.offsetTop + (total * q) / (poses.length - 1), behavior: smooth ? 'smooth' : 'instant' });
   };
   steps.forEach((el, q) => el.addEventListener('focusin', (e) => { if (!el.classList.contains('is-on') && e.target.matches(':focus-visible')) goTo(q, false); }));

@@ -62,6 +62,7 @@
   const draw = (now) => {
     if (!seen) return;
     requestAnimationFrame(draw);
+    if (Math.abs(canvas.clientWidth - W) > 1 || Math.abs(canvas.clientHeight - H) > 1) size();
     const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now; if (!paused) clock += dt;
     at += (where() - at) * (still.matches ? 1 : 1 - Math.exp(-dt * 9));
     const i = Math.min(states.length - 2, Math.floor(at)), f = at - i, s = Math.min(W * 0.96, H * 0.82);
@@ -85,6 +86,6 @@
     });
     g.globalAlpha = 1;
   };
-  size(); addEventListener('resize', size);
+  size();
   new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on && !seen) { seen = true; prev = performance.now(); requestAnimationFrame(draw); } else if (!on) seen = false; }, { rootMargin: '100px' }).observe(root);
 })();
