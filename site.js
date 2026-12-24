@@ -205,3 +205,14 @@ if (spine.length) {
   window.addEventListener('scroll', read, { passive: true });
   read();
 }
+
+// Thinking sketches draw themselves when they come into view.
+const sketches = [...document.querySelectorAll('[data-sketch]')];
+if (sketches.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const pen = new IntersectionObserver((list) => list.forEach((e) => {
+    if (!e.isIntersecting) return;
+    pen.unobserve(e.target);
+    e.target.classList.replace('is-blank', 'is-drawn');
+  }), { rootMargin: '0px 0px -22% 0px' });
+  sketches.forEach((el) => { if (el.getBoundingClientRect().bottom < 0) return; el.classList.add('is-blank'); pen.observe(el); });
+}

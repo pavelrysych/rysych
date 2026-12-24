@@ -138,3 +138,15 @@ body:not(:has(.room)) .site-header{background:#000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}
 @media (max-width:760px) and (max-height:700px){.is-live.home .claim figure{display:none}}
 @media (max-width:760px) and (max-height:640px){.is-live .words{gap:.8rem;bottom:max(3.6rem,calc(100lvh - 100svh + 1.25rem))}.go{height:2.9rem}}
+
+/* thinking sketches */
+@font-face{font-family:Pen;src:url(/assets/fonts/nanum-pen-latin.woff2) format("woff2");font-display:swap}
+.sketch{margin:clamp(2.5rem,5vw,4.5rem) 0 0;max-width:64rem}.sketch+.sketch,.sketch+.case-film{margin-top:clamp(3.5rem,7vw,7rem)}.sketch svg{display:block;width:100%;height:auto;overflow:visible}.sketch .n{display:none}
+.sketch path{fill:none;stroke:#f2f2ee;stroke-linecap:round;stroke-linejoin:round}.sketch path.d{stroke:#777}.sketch .a{stroke:var(--pen)}.sketch path.f{fill:#000}
+.sketch text{font-family:Pen,cursive;fill:#f2f2ee}.sketch text.d{fill:#a3a39f}.sketch text.a{fill:var(--pen);stroke:none}
+.sketch.is-blank path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}.sketch.is-blank text{opacity:0}
+.sketch.is-drawn path{stroke-dasharray:1;animation:pen .55s cubic-bezier(.4,0,.3,1) calc(var(--i)*3.2s) both}.sketch.is-drawn text{animation:ink .4s ease-out calc(var(--i)*3.2s) both}
+@keyframes pen{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}@keyframes ink{from{opacity:0}to{opacity:1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:760px){.sketch .w{display:none}.sketch .n{display:block;max-width:27rem}}
+@media (prefers-reduced-motion:reduce){.sketch.is-drawn path,.sketch.is-drawn text{animation:none;stroke-dasharray:none}}
