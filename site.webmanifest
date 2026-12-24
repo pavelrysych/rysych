@@ -4,16 +4,16 @@
   "description": "Pavel Rysych — Product Design Leader and Head of Design.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#c9c8cc",
-  "theme_color": "#a9a8ad",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
-      "src": "/assets/favicon-192.png?v=2",
+      "src": "/assets/favicon-192.png?v=3",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/assets/favicon-512.png?v=2",
+      "src": "/assets/favicon-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png"
     }
