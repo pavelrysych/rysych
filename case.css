@@ -285,9 +285,11 @@
 }
 .case-art > figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 24px; }
 .case-art__idea { flex-shrink: 0; font-weight: 600; text-transform: uppercase; }
-/* the Admirals recordings carry a 2px capture edge on the right: crop 4 source pixels off that side */
-#admirals-account-film .case-film__video { aspect-ratio: 1436 / 912; object-fit: cover; object-position: 0 50%; }
-#admirals-signup-film .case-film__video { aspect-ratio: 1436 / 950; object-fit: cover; object-position: 0 50%; }
+/* the Admirals films are 2880 px wide: stop them there, so they stay sharp on a large retina screen */
+.case-page--admirals .case-surface { grid-template-columns: minmax(0, 80rem) minmax(0, 18rem); }
+.case-page--admirals .case-figure > video { max-width: calc(80rem - 2px); }
+.case-page--admirals .case-figure > figcaption { max-width: 80rem; }
+@media (max-width: 860px) { .case-page--admirals .case-surface { grid-template-columns: minmax(0, 1fr); } }
 
 /* before and after, flush left at a readable phone-screen width */
 .case-social-comparison {
