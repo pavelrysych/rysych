@@ -43,6 +43,9 @@ h1,h2,h3{font-weight:400;letter-spacing:-.035em;line-height:1.04;text-wrap:balan
 .words h2,.solo .words h1{font-size:clamp(2.25rem,5vw,5.5rem);letter-spacing:-.045em;line-height:.98;margin-left:-.03em}
 .words p{color:#c4c4c0;font-size:1.0625rem;line-height:1.45;max-width:27em}
 .words .who{margin-top:1rem}.words .who b{font-weight:500;color:var(--ink)}
+.go{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:.6rem;height:3.25rem;padding:0 1.5rem;border-radius:2rem;background:#fff;color:#000;font-size:1.125rem;font-weight:500;letter-spacing:-.015em;text-decoration:none;transition:background .2s}
+.go svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.go:hover svg,.hit:hover+.words .go svg{transform:translateX(5px)}.go:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.is-live .words{z-index:2;pointer-events:none}.is-live .stepx.is-on .go{pointer-events:auto}
 .figure{text-align:right}
 .figure b{display:block;font-weight:400;font-size:clamp(2.25rem,5vw,5.5rem);letter-spacing:-.055em;line-height:.98;white-space:nowrap;font-variant-numeric:lining-nums}
 .figure span{display:block;color:#c4c4c0;font-size:1.0625rem;margin-top:1rem;line-height:1.45}
@@ -119,8 +122,8 @@ body:not(:has(.room)) .site-header{background:#000}
 .flow__in,.me{grid-template-columns:minmax(0,1fr)}.flow__stage{height:50svh;top:4rem;background:#000;z-index:1}.flow__steps>div{min-height:88svh;justify-content:flex-start;padding-block:2rem 0}.me p{padding-left:0}.res dd.long{font-size:clamp(1.9rem,10vw,4rem)}
 .record li,.reach,.posts a{grid-template-columns:minmax(0,1fr)}.post .text{width:100%}.lead-quote blockquote{text-indent:0}.claim figure{margin-top:.9rem;padding-top:.8rem}.claim blockquote{font-size:1.1875rem}.words .claim p{font-size:1rem}
 .site-nav{display:none}.mobile-nav{display:block}.site-header{gap:.6rem;height:4rem}.motion-toggle{margin-right:0}
-.words{grid-template-columns:minmax(0,1fr);gap:1.1rem}.is-live .words{bottom:max(6.2rem,calc(100lvh - 100svh + 1.75rem))}
-.words h1{font-size:clamp(3.25rem,18.6vw,7rem)}.words h2,.solo .words h1{font-size:clamp(2.25rem,10.6vw,4.5rem)}
+.words{grid-template-columns:minmax(0,1fr);gap:1.1rem}.is-live .words{bottom:max(5.6rem,calc(100lvh - 100svh + 1.75rem))}
+.words h1{font-size:clamp(3.25rem,18.6vw,7rem)}.words h2,.solo .words h1{font-size:clamp(2.1rem,10vw,4.5rem)}
 .figure{text-align:left;display:flex;align-items:baseline;gap:.7rem}.figure b{font-size:2rem}.figure span{margin:0}
 .words .who{margin-top:.7rem}.is-live .stepx::before{height:60%}
 .how .lead,.how img,.points,.contact .row p,.contact .row ul,.open>p{grid-column:1/-1;padding-left:0}
@@ -134,3 +137,4 @@ body:not(:has(.room)) .site-header{background:#000}
 @media (max-width:760px){.is-live.home [data-stage]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 30%,#000c 43%,#000 56%);opacity:calc(1 - var(--at,0)*2.5)}.is-live.home .words{z-index:2}.room.is-live.solo{height:100vh;height:100lvh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}
 @media (max-width:760px) and (max-height:700px){.is-live.home .claim figure{display:none}}
+@media (max-width:760px) and (max-height:640px){.is-live .words{gap:.8rem;bottom:max(3.6rem,calc(100lvh - 100svh + 1.25rem))}.go{height:2.9rem}}

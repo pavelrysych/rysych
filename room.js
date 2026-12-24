@@ -175,7 +175,7 @@ void main(){
     } else {
       const intro = m ? { o: [0, 1.9, 7.9 / Math.min(1.5, asp / 0.46)], yaw: Math.PI, l: [0, 1.02] }
         : { o: [-0.95, 0.72, 4.35 * Math.max(1, 1.6 / asp)], yaw: Math.atan2(0.37, -1), l: [-0.02, 0.3] };
-      poses = [intro, ...shots.map((_, i) => (m ? front(i, 0.5, 0, 0.3, 0.92) : front(i, 0.62, 0, 0.17, 0.72)))];
+      poses = [intro, ...shots.map((_, i) => (m ? front(i, 0.5, 0, 0.42, 0.92) : front(i, 0.57, 0, 0.27, 0.72)))];
     }
     const w = Math.round(W * scale), h = Math.round(H * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
