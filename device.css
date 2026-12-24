@@ -133,3 +133,5 @@ html, body { overflow-x: clip; }
 }
 @media (max-width: 350px) { .home .site-header, .home .site-nav { gap: 11px; } }
 @media (prefers-reduced-motion: reduce) { .film--sight { height: 1250svh; } }
+
+@media (max-width:600px){.site-nav a[href="/#specs"]{display:none}}
