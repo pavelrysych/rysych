@@ -153,7 +153,7 @@ autoplayFilms.forEach((video) => {
 
 // The switch sits in the header of pages that have looping films; pages without them get no dead control.
 // Under reduced motion the films never move, so the switch steps aside too.
-if (autoplayFilms.length && siteHeader) {
+if ((autoplayFilms.length || document.querySelector('[data-room]')) && siteHeader) {
   const icon = (name, path) => `<svg class="motion-toggle__${name}" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg>`;
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -177,9 +177,31 @@ if (autoplayFilms.length && siteHeader) {
     }
     render();
     filmSyncs.forEach((sync) => sync());
+    document.dispatchEvent(new CustomEvent('motionchange', { detail: { paused: userPaused } }));
   });
   render();
   syncToggle();
   motionPreference.addEventListener('change', syncToggle);
   siteHeader.insertBefore(toggle, siteHeader.querySelector('.mobile-nav'));
+}
+
+// The header turns solid once the room is behind.
+const sheet = document.querySelector('.sheet');
+if (sheet) {
+  const mark = () => document.body.classList.toggle('past', sheet.getBoundingClientRect().top < 72);
+  window.addEventListener('scroll', mark, { passive: true });
+  mark();
+}
+
+// The case spine follows the part being read.
+const spine = [...document.querySelectorAll('.spine a')];
+if (spine.length) {
+  const parts = spine.map((a) => document.querySelector(a.getAttribute('href')));
+  const read = () => {
+    let on = 0;
+    parts.forEach((part, i) => { if (part.getBoundingClientRect().top < window.innerHeight * 0.5) on = i; });
+    spine.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  window.addEventListener('scroll', read, { passive: true });
+  read();
 }

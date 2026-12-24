@@ -1,8 +1,9 @@
 # rysych.com
 
-Work first. The home page opens with five looping films of the products, each with one number. Every case then reads as Situation, Task, Action, Result.
+A dark room, one product at a time.
 
-- One stylesheet: `site.css`. One script: `site.js` (lazy films, pause button, menu).
-- Type: Archivo only. Colour: ink on white; signal orange `#ff3b00` for hover and focus.
-- Films are 2880x1800 loops drawn in code, with a 1440 `-m` version for phones and small tiles, and a poster. Data in them is made up and captions say so.
-- Numbers come from the CV. Company milestones are marked as context, not credit.
+- `room.js`: one WebGL2 shader traces the screens, their reflections on a polished floor and the light they throw. Without WebGL2 or with reduced motion the page is a list of stills.
+- `flow.js`: the same points (people) rearranged by each step of How I work.
+- `site.css`: black, off-white text `#f1f1ef`, grey `#9b9b98`. Archivo 400 only, large and tight. No accent colour.
+- Every case has one claim and one number. Numbers come from the CV; LinkedIn numbers from Buffer, December 24, 2026.
+- Films are 2880x1800 loops with a 1440 `-m` version and a poster. Data in them is made up and captions say so.

@@ -33,7 +33,7 @@ Experience across design, product, and growth lets him connect design decisions 
 ## Capabilities and Constraints
 
 - Static site: `index.html`, `home.css`, `home.js`, `site.js`, `case.css` (+ `assets/fundraise-case.css`), a branded `404.html`; case pages in `work/subskim`, `work/admirals`, `work/mechanism`, `work/metamap`, `work/fundraise-up`. No framework or build step; deployed on Vercel from GitHub main (`vercel.json` for URLs and caching, `.vercelignore` keeps working docs out of the deployment).
-- Homepage: name and one sentence, then five live films (Admirals large, Fundraise Up, MetaMap, Subskim, Mechanism Ventures) with role and one number; How I work; What colleagues say; Contact. Case pages: film, numbers, Situation, Task, Action, Result.
+- Homepage: a dark room where the five products stand as lit screens and scrolling moves the camera (room.js), How I work told by moving points (flow.js), quotes, LinkedIn writing, contact. Case pages: Situation, Task, Action, Result. /writing/ holds published LinkedIn posts.
 - AI projects are presented as standalone projects without employer attribution.
 - Public contact email: rysych@gmail.com.
 - Work format: remote preferred; open to relocation to Singapore, Dubai, London, or the US.
