@@ -1,7 +1,7 @@
 // The story: one signal travels through the body. Scroll drives the camera.
 // Each [data-film] section is tall; its stage is pinned and a canvas draws the frame for the scroll position.
-// Left alone, the film plays itself: the flights are real video and the page scrolls along with them.
-// Any scroll, touch or key takes the wheel; the canvas then draws single frames.
+// The film moves only when the reader scrolls. On a wide screen a flight is a video that the scroll winds back and forth,
+// with a few stored frames under it until it has loaded; a phone draws stored frames. Inside a scene a loop is always alive.
 // Units below are screens of scroll.
 
 import { bolt } from './current.js';
@@ -15,7 +15,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const part = (v, a, b) => clamp((v - a) / (b - a));
 const ease = (t) => t * t * (3 - 2 * t);
 
-const COUNT = { nerve: 75, door: 75 }; // every other clip has 63 frames; every second one is stored
+const COUNT = { nerve: 75, door: 75 }; // every other clip has 63 frames; a wide screen stores every second one
 const reels = {};
 const picture = (src) => { const i = new Image(); i.decoding = 'async'; i.src = src; return i; };
 const ready = (i) => i && i.complete && i.naturalWidth > 0;
@@ -24,12 +24,12 @@ const ready = (i) => i && i.complete && i.naturalWidth > 0;
 const load = (name) => {
   if (reels[name]) return reels[name].done;
   const n = COUNT[name] || 63, order = [], seen = new Set();
-  for (const step of calm ? [n - 1 - (n - 1) % 2] : [16, 8, 4, 2]) for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
+  for (const step of calm ? [n - 1 - (n - 1) % 2] : tall ? [16, 8, 4, 2, 1] : [16, 8, 4, 2]) for (let i = 0; i < n; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
   const reel = reels[name] = { frames: Array(n) };
   let next = 0;
   const pull = async () => {
     while (next < order.length) {
-      const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=5`);
+      const i = order[next++], img = picture(`${at}${name}-${set}-${i}.webp?v=6`);
       reel.frames[i] = img;
       await new Promise((ok) => { img.onload = img.onerror = ok; });
       wake();
@@ -122,7 +122,11 @@ const loop = (name) => {
   if (loops[name]) return loops[name];
   const v = loops[name] = document.createElement('video');
   v.muted = v.playsInline = true; v.loop = !FLIGHT.has(name); v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-  v.src = `${at}${name === 'kid' ? 'room' : name}-${sharp ? 'x' : set}.mp4?v=5`; v.addEventListener('loadeddata', wake);
+  const url = `${at}${name === 'kid' ? 'room' : name}-${sharp ? 'x' : set}.mp4?v=6`;
+  if (FLIGHT.has(name)) fetch(url).then((r) => r.blob()).then((b) => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = url; }); // wound from memory, so every seek is instant
+  else v.src = url;
+  v.dataset.clip = name;
+  if (FLIGHT.has(name)) v.addEventListener('seeked', () => { v.at = v.currentTime; wake(); }); v.addEventListener('loadeddata', wake);
   document.querySelector(`[data-film=${HOME[name]}] .film__stage`).append(v);
   return v;
 };
@@ -335,66 +339,34 @@ const measure = () => {
   wake();
 };
 
-/* ---------- The film plays itself ---------- */
-
-const PACE = .3; // screens a second while the camera rests
-const auto = { on: false, hold: 0, over: false, last: 0, fly: null, wait: 0 };
-const steer = (ms) => { auto.hold = Math.max(auto.hold, performance.now() + ms); };
-const ground = (clip) => { if (auto.fly) { auto.fly.v.pause(); auto.fly = null; } };
-const go = (y) => scrollTo({ top: y, behavior: 'instant' });
-const drive = (now) => {
-  const dt = Math.min(.1, (now - auto.last) / 1000); auto.last = now;
-  auto.active = false;
-  if (!auto.on || paused() || !films.length) return ground();
-  if (now < auto.hold) { ground(); return; }
-  const i = films.findIndex((s) => { const b = s.root.getBoundingClientRect(); return b.top <= 1 && b.bottom > s.h + 1; }), s = films[i];
-  if (!s) return ground();
-  const top = s.root.getBoundingClientRect().top + scrollY, end = screens(s);
-  let p = s === auto.film && Math.abs(auto.p - (scrollY - top) / s.h) < .02 ? auto.p : (scrollY - top) / s.h;
-  auto.film = s; auto.active = true;
-  const seg = FLY[s.name].find(([, , a, b]) => p >= a - .001 && p < b - .001);
-  if (seg) {
-    const [clip, , a, b] = seg, v = loop(clip), d = v.duration || 5;
-    if (auto.fly?.v !== v) { ground(); auto.fly = { v, since: now }; v.currentTime = (p - a) / (b - a) * d; }
-    if (v.readyState > 2 && !auto.fly.slow) {
-      if (v.paused && !v.ended) v.play().catch(() => { if (auto.fly) auto.fly.slow = true; });
-      v.want = 1; auto.fly.since = now;
-      if (!tall && (clip === 'open' || clip === 'eye')) v.style.objectPosition = `${clip === 'open' ? 70 : 70 - 20 * (p - a) / (b - a)}% 50%`;
-      p = v.ended || v.currentTime > d - .05 ? b : Math.max(p, a + (b - a) * v.currentTime / d);
-    } else if (auto.fly.slow || now - auto.fly.since > 2500) { auto.fly.slow = true; p = Math.min(b, p + (b - a) / d * dt); } // no video: the frames carry it
-  } else { ground(); p += PACE * dt; }
-  if (p >= end) { // the end of one film is the first frame of the next
-    p = end;
-    if (i === films.length - 1) { auto.on = false; auto.active = false; leave(top + (end + 1) * s.h); return; }
-    go(top + end * s.h + 2); auto.film = null; return;
-  }
-  auto.p = s.p = p; go(top + p * s.h);
+// Winds the flight video of the current stretch to the scroll position. One seek at a time, always to the latest place.
+const wind = (s) => {
+  const seg = !tall && !calm && FLY[s.name].find(([, , a, b]) => s.p >= a && s.p < b);
+  if (!seg) return false;
+  const [clip, , a, b] = seg, v = loop(clip), t = (s.p - a) / (b - a);
+  if (v.readyState < 1 || !v.duration) return false;
+  const goal = Math.min(v.duration - .04, t * v.duration), off = Math.abs(v.currentTime - goal);
+  if (off > .02 && !v.seeking) v.currentTime = goal;
+  if (Math.abs((v.at ?? -9) - goal) < .7) v.want = 1; // the picture it holds is close enough; otherwise the frame on the canvas shows
+  if (clip === 'open' || clip === 'eye') v.style.objectPosition = `${clip === 'open' ? 70 : 70 - 20 * t}% 50%`;
+  return off > .02;
 };
-// After the last scene the page glides on to what came off the desk.
-const leave = (to) => {
-  const from = scrollY, t0 = performance.now(), hold = auto.hold;
-  const move = (now) => { const t = clamp((now - t0) / 1800); if (auto.hold !== hold) return; go(from + (to - from) * ease(t)); if (t < 1) requestAnimationFrame(move); };
-  requestAnimationFrame(move);
-};
-const begin = () => { if (calm || auto.on) return; auto.on = true; auto.last = performance.now(); wake(); };
 
 let running = false;
-const tick = (now = performance.now()) => {
-  let again = auto.on;
+const tick = () => {
+  let again = false;
   for (const v of Object.values(loops)) v.want = null;
-  drive(now);
   for (const s of films) {
-    if (!s.near) { s.root.classList.remove('is-playing'); continue; }
+    if (!s.near) continue;
     const box = s.root.getBoundingClientRect(), goal = Math.max(0, -box.top / s.h);
     if (calm) s.p = s.stops.reduce((m, v) => Math.abs(v - goal) < Math.abs(m - goal) ? v : m, 0);
-    else if (auto.active && s === auto.film) { /* the film is driving */ }
     else { s.p = s.p === null ? goal : s.p + (goal - s.p) * .22; if (Math.abs(goal - s.p) < .0008) s.p = goal; else again = true; }
     // Each film lies under the one before it, already in place, and takes over the moment the flash is done.
     if (s.under) { const gone = !calm && box.bottom <= s.h + 1; s.root.style.visibility = gone ? 'hidden' : ''; if (gone) for (const b of s.beats) b.el.style.visibility = 'hidden'; if (gone) continue; }
-    s.root.classList.toggle('is-playing', auto.active && s === auto.film); // nailed to the screen, so the moving page cannot shake it
     const seen = box.top < innerHeight && box.bottom > 0;
     s.live = false;
     if (seen && s.w) { s.c.globalAlpha = 1; if (SCENES[s.name](s, s.p)) s.root.classList.add('is-ready'); }
+    if (seen && wind(s)) again = true;
     for (const b of s.beats) {
       const o = Math.min(b.a <= 0 ? 1 : part(s.p, b.a, b.a + .22), 1 - part(s.p, b.b - .22, b.b));
       b.el.style.opacity = o; b.el.style.transform = calm ? '' : `translateY(${(s.p < (b.a + b.b) / 2 ? 1 : -1) * (1 - o) * 26}px)`;
@@ -405,7 +377,7 @@ const tick = (now = performance.now()) => {
   for (const [name, v] of Object.entries(loops)) {
     const on = v.want !== null, show = v.want || 0;
     if (v.shown !== show) v.style.opacity = v.shown = show;
-    if (FLIGHT.has(name)) { if (!on && !v.paused) v.pause(); continue; } // drive() plays these
+    if (FLIGHT.has(name)) { if (!on && !v.paused) v.pause(); continue; } // the scroll winds these
     if (on && v.off !== false) v.currentTime = 0; // starts on the frame the flight ended with
     v.off = !on;
     if (on && !paused()) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
@@ -425,7 +397,7 @@ const fill = async () => {
     const film = line.find((s) => !s.filled); if (!film) break;
     film.filled = true;
     AHEAD[film.name].forEach(still);
-    if (!calm) for (const n of LOOPS[film.name]) await settled(loop(n));
+    if (!calm) for (const n of LOOPS[film.name].filter((n) => !tall || !FLIGHT.has(n))) await settled(loop(n));
     for (const n of NEEDS[film.name]) await load(n);
   }
   filling = false;
@@ -445,11 +417,5 @@ if (films.length) {
   let width = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== width || !tall) { width = innerWidth; measure(); } });
   measure();
-  // The reader always outranks the film.
-  for (const [type, ms] of [['wheel', 1300], ['touchmove', 1500], ['touchstart', 1500], ['touchend', 1500], ['keydown', 1500], ['pointerdown', 1500]]) addEventListener(type, () => steer(ms), { passive: true });
-  document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.target.closest?.('a, button')) steer(700); }, { passive: true });
-  document.addEventListener('click', (e) => { if (e.target.closest('.motion-toggle')) { auto.hold = 0; setTimeout(wake); } });
-  addEventListener('scroll', () => { if (scrollY > 8 && films.at(-1).root.getBoundingClientRect().bottom > innerHeight * 1.5) begin(); }, { passive: true });
-  const first = () => setTimeout(begin, 2600);
-  if (document.readyState === 'complete') first(); else addEventListener('load', first, { once: true });
+  document.addEventListener('click', (e) => { if (e.target.closest('.motion-toggle')) setTimeout(wake); });
 }
