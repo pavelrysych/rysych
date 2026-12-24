@@ -56,7 +56,7 @@ Experience across design, product, and growth lets him connect design decisions 
   - Fundraise Up: 2.8× widget conversion.
   - Mechanism: portfolio driving $300M+ in revenue.
 - Homepage proof figures (user-approved for publication, 2026-10-04; each verbatim from its case page's Key outcomes):
-  - Admirals: −67% customer acquisition cost; +€400k monthly revenue from a targeted UI change.
+  - Admirals: −67% customer acquisition cost; +$500k monthly revenue from a targeted UI change.
   - Mechanism: +28% onboarding conversion (Pettable, within three months); −18% user churn through leave-intent interventions.
   - MetaMap: verification checks from 2 to 15+; a 5 + 12 design and delivery team (five designers and twelve developers).
   - Fundraise Up: ×2.8 donation conversion; ~98% donor satisfaction (CSAT).
