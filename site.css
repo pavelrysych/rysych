@@ -131,4 +131,6 @@ body:not(:has(.room)) .site-header{background:#000}
 .res div{grid-template-columns:minmax(0,1fr);gap:.6rem}.res dd{font-size:clamp(2.75rem,16vw,5rem)}
 .next a{grid-template-columns:minmax(0,1fr);gap:.4rem}.case-player__play{width:4rem;height:4rem}
 .move .case-film .film{margin-inline:calc(var(--pad)*-1)}}
+@media (max-width:760px){.is-live.home [data-stage]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 30%,#000c 43%,#000 56%);opacity:calc(1 - var(--at,0)*2.5)}.is-live.home .words{z-index:2}.room.is-live.solo{height:100vh;height:100lvh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}
+@media (max-width:760px) and (max-height:700px){.is-live.home .claim figure{display:none}}

@@ -167,11 +167,12 @@ void main(){
     if (solo) P = [[0, 0.56, 0, 0]];
     else P = shots.map((_, i) => (m ? [0, 0.56, -i * 1.5, 0] : [i * 1.9, 0.56, -i * 2, -0.12]));
     if (solo) {
+      // a phone opens a case straight on: nothing cut off, no empty scroll below
       const a = m ? front(0, 0.6, 0, 0.36, 0.94) : front(0, 0.64, 0, 0.2, 0.8);
       const wide = m ? { o: [-1.1, 0.8, 4.6], yaw: Math.atan2(0.21, -1), l: [0.04, 0.3] } : { o: [-1.5, 0.66, 3.05], yaw: Math.atan2(0.4, -1), l: [0.16, 0.2] };
-      poses = [wide, a];
+      poses = m ? [a, a] : [wide, a];
     } else {
-      const intro = m ? { o: [0, 1.9, 7 / Math.min(1.5, asp / 0.46)], yaw: Math.PI, l: [0, 1.04] }
+      const intro = m ? { o: [0, 1.9, 7.9 / Math.min(1.5, asp / 0.46)], yaw: Math.PI, l: [0, 1.02] }
         : { o: [-0.95, 0.72, 4.35 * Math.max(1, 1.6 / asp)], yaw: Math.atan2(0.37, -1), l: [-0.02, 0.3] };
       poses = [intro, ...shots.map((_, i) => (m ? front(i, 0.5, 0, 0.3, 0.92) : front(i, 0.62, 0, 0.17, 0.72)))];
     }
@@ -188,6 +189,7 @@ void main(){
 
   const progress = () => {
     // each step owns one stretch of scroll; the camera rests for the first and last part of it
+    if (solo && phone()) return 0;
     const top = room.getBoundingClientRect().top, n = poses.length - 1;
     const total = room.offsetHeight - innerHeight;
     return Math.min(n, Math.max(0, (-top / Math.max(1, total)) * n));
