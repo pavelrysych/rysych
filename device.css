@@ -1,5 +1,5 @@
 /* The homepage: one signal travels through the body, and the scroll moves the camera.
-   Outside the body the page is white and still. Inside it is black and everything is live.
+   The film is dark and fills the screen; below it the page is white and still.
    Red marks a fault, electric blue marks the current. Scripts are in src/, built into device.js. */
 
 html, body { overflow-x: clip; }
@@ -13,17 +13,17 @@ html, body { overflow-x: clip; }
 /* ---------- Film: a tall section with a pinned stage ---------- */
 
 .home main > .film { position: relative; margin: 0 calc(50% - 50vw); }
-.film--sight { height: 1350svh; background: #000; }
+.film--sight { height: 1400svh; background: #000; }
 .home main > .film + .film { margin-top: -100svh; }
 .film--sight { z-index: 5; }
-.film--brain { z-index: 4; height: 820svh; }
-.film--voice { z-index: 3; height: 630svh; }
+.film--brain { z-index: 4; height: 880svh; }
+.film--voice { z-index: 3; height: 650svh; }
 .film--muscle { z-index: 2; height: 640svh; }
 .film--hand { z-index: 1; height: 700svh; }
 .film__stage { position: sticky; top: 0; overflow: hidden; height: 100vh; height: 100svh; }
-.film--sight .film__stage { background: #dfe1e1; }
+.film--sight .film__stage { background: #000; }
 .film__stage canvas, .film__still, .film__still img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.film__still img { object-fit: cover; object-position: 70% 50%; }
+.film__still img { object-fit: cover; object-position: 50% 50%; }
 @media (max-aspect-ratio: 9/10) { .film__still img { object-position: 50% 50%; } }
 .film__stage canvas { opacity: 0; }
 .is-ready .film__stage canvas { opacity: 1; }
@@ -35,7 +35,8 @@ html, body { overflow-x: clip; }
 @media (scripting: enabled) { .film .beat[data-in]:not([data-in="0"]) { visibility: hidden; } }
 .beat--open { top: clamp(96px, 15svh, 170px); }
 .beat--open h1 { font-size: clamp(42px, 6.3vw, 96px); letter-spacing: -.052em; line-height: 1.02; }
-.beat--open .btn--quiet { background: #fff; }
+.beat--open .btn { background: #fff; color: #000; }
+.beat--open .btn--quiet { background: #ffffff2e; color: #fff; backdrop-filter: blur(14px); }
 .beat--low { bottom: clamp(48px, 9svh, 96px); }
 .beat--mid { top: 50%; translate: 0 -50%; }
 .beat--light { color: #fff; }
@@ -43,7 +44,7 @@ html, body { overflow-x: clip; }
 .beat--parts { top: 50%; translate: 0 -50%; }
 .home .beat--parts h2 { max-width: 6.6em; }
 .beat--eyes { top: 50%; max-width: 5em; translate: 0 -50%; }
-.beat--side { top: 50%; max-width: 5em; font-size: clamp(38px, 4.4vw, 66px); translate: 0 -50%; }
+.beat--side { top: 36%; max-width: 5em; font-size: clamp(38px, 4.4vw, 66px); translate: 0 -50%; }
 .home .beat--side h2 { font-size: inherit; }
 .off-desk { margin-bottom: clamp(28px, 4vw, 56px); }
 .beat--top { top: clamp(92px, 15svh, 160px); max-width: 34rem; }
@@ -115,11 +116,11 @@ html, body { overflow-x: clip; }
   .beat--open { display: flex; flex-direction: column; bottom: 28px; }
   .beat--open .actions { margin-top: auto; }
   .beat--eyes { top: auto; bottom: 9svh; max-width: none; color: #fff; translate: none; }
-  .beat--parts { top: 78px; max-width: none; translate: none; }
+  .beat--parts { top: auto; bottom: 9svh; max-width: none; translate: none; }
   .home .beat--parts h2 { max-width: 8em; font-size: 34px; }
   .beat--open p { display: none; }
   .beat--top p { max-width: 19em; }
-  .beat--side { top: auto; bottom: 11svh; max-width: none; translate: none; }
+  .beat--side { top: 92px; max-width: none; translate: none; }
   .home .site-nav a { font-size: 15px; }
   .knob__text { text-align: left; min-height: 6.6em; }
   .knob__stage { height: clamp(500px, 146vw, 900px); }
@@ -132,6 +133,6 @@ html, body { overflow-x: clip; }
   .specs dl > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 350px) { .home .site-header, .home .site-nav { gap: 11px; } }
-@media (prefers-reduced-motion: reduce) { .film--sight { height: 1250svh; } }
+@media (prefers-reduced-motion: reduce) { .film--sight { height: 1400svh; } }
 
 @media (max-width:600px){.site-nav a[href="/#specs"]{display:none}}
