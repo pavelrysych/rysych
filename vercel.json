@@ -2,33 +2,70 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/work/:slug/index.html", "destination": "/work/:slug/", "permanent": true },
-    { "source": "/work", "destination": "/#work", "permanent": true },
-    { "source": "/work/", "destination": "/#work", "permanent": true },
-    { "source": "/about", "destination": "/", "permanent": true },
-    { "source": "/about/", "destination": "/", "permanent": true },
-    { "source": "/cv", "destination": "/Pavel_Rysych_CV.pdf", "permanent": false },
-    { "source": "/cv/", "destination": "/Pavel_Rysych_CV.pdf", "permanent": false }
+    {
+      "source": "/work/:p*",
+      "destination": "https://www.rysych.com/work/:p*",
+      "permanent": false
+    },
+    {
+      "source": "/writing/:p*",
+      "destination": "https://www.rysych.com/writing/:p*",
+      "permanent": false
+    },
+    {
+      "source": "/cv",
+      "destination": "https://www.rysych.com/Pavel_Rysych_CV.pdf",
+      "permanent": false
+    }
   ],
   "headers": [
     {
       "source": "/(.*)\\.(css|js|png|svg|ico|webmanifest|woff2)",
-      "has": [{ "type": "query", "key": "v" }],
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
-      "missing": [{ "type": "query", "key": "v" }],
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+      "missing": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     },
     {
       "source": "/(.*)\\.md",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     },
     {
       "source": "/404.html",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }
