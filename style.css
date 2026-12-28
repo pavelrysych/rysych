@@ -262,23 +262,6 @@ main > .outcomes { margin-top: clamp(72px, 9vw, 120px); }
 .case-next { padding-bottom: var(--gap); }
 .case-next .project { margin-top: clamp(24px, 3vw, 40px); }
 
-/* ---------- Funnel audit ---------- */
-
-.funnel-wrap { padding: clamp(18px, 3.6vw, 52px); }
-.funnel { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
-.funnel :is(th, td) { padding: clamp(9px, 1.1vw, 14px) 0; font-weight: 400; }
-.funnel th { width: 26%; padding-right: 16px; font-size: clamp(16px, 1.5vw, 19px); letter-spacing: -0.012em; }
-.funnel td:nth-child(n + 3) { width: 1%; padding-left: clamp(16px, 2.4vw, 32px); text-align: right; white-space: nowrap; }
-.funnel td:last-child { color: var(--soft); }
-.funnel__bar i { display: block; width: var(--w); height: clamp(28px, 3.4vw, 44px); border-radius: 8px; background: var(--bar); }
-.funnel .is-first > * { color: var(--text); font-weight: 600; }
-.funnel .is-first i { background: var(--red); }
-.log { margin-top: 24px; }
-.log li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2px 24px; padding-block: 9px; font-size: 18px; line-height: 1.5; }
-.log b { font-weight: 500; }
-.log span { color: #3c3e40; text-wrap: pretty; }
-.log--days li { grid-template-columns: 4.5rem minmax(0, 1fr); }
-
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 860px) {
@@ -300,10 +283,6 @@ main > .outcomes { margin-top: clamp(72px, 9vw, 120px); }
   .duo { aspect-ratio: 4 / 3; }
   .ventures { grid-template-columns: repeat(2, 1fr); }
   .venture { aspect-ratio: 1; }
-  .funnel__bar { display: none; }
-  .funnel th { width: auto; }
-  .log li { grid-template-columns: minmax(0, 1fr); }
-  .log--days li { grid-template-columns: 4rem minmax(0, 1fr); }
-  .case-section p, .log li, .fundraise-form-comparison__copy p { font-size: 17px; }
+  .case-section p, .fundraise-form-comparison__copy p { font-size: 17px; }
   .actions__note { flex-basis: 100%; margin-left: 0; }
 }

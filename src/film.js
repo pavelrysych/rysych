@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tall = innerWidth / innerHeight < .9;
 const set = tall ? 'm' : 'd';
 const thin = tall || navigator.connection?.saveData;
-const at = '/assets/story/', v = '?v=1';
+const at = '/assets/story/', v = '?v=2';
 const STOPS = 9, COUNT = 97;           // a phone uses every frame, a wide screen every fourth one
 const REST = .95, FLY = 1.8;           // length of a stop and of a flight
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
