@@ -11,7 +11,7 @@ const set = tall ? 'm' : 'd';
 const big = !tall && matchMedia('(min-width: 1950px), (min-width: 1200px) and (min-resolution: 1.4dppx)').matches;
 const av1 = big && document.createElement('video').canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
 const thin = tall || navigator.connection?.saveData;
-const at = '/assets/story/', v = '?v=6';
+const at = '/assets/story/', v = '?v=8';
 const STOPS = 9, COUNT = 97;           // stored frames of a flight: a phone uses every one, a wide screen every fourth
 const REST = .42, FLY = 1.5;           // length of a stop and of a flight
 const SKIP = .22;                      // the first stop is shorter
@@ -89,7 +89,7 @@ if (root) {
   const picture = (src) => { const i = new Image(); i.decoding = 'async'; i.onload = wake; i.src = src; return i; };
   const stills = {}, reels = {}, sheets = {};
   const still = (i) => { const s = stills[i] ||= picture(`${at}rest${i}-${big ? 'x' : set}.webp${v}`); return ready(s) ? s : null; };
-  const sheet = (i) => { if (!paint.bends) return null; const s = sheets[i] ||= picture(`${at}rest${i}-f.webp?v=7`); return ready(s) ? s : null; };
+  const sheet = (i) => { if (!paint.bends) return null; const s = sheets[i] ||= picture(`${at}rest${i}-f.webp${v}`); return ready(s) ? s : null; };
   // A phone keeps the packed frames and unpacks a few of them ahead of the camera, off the main thread.
   const load = async (i) => { // coarse frames first, so an early scroll already has something to show
     if (reels[i]) return reels[i].done;
@@ -251,7 +251,7 @@ if (root) {
     if (calm || touching || glide || !h) return;
     const y0 = scrollY, x = (y0 - root.offsetTop) / h + SKIP, i = Math.floor(x / (REST + FLY)) + 1;
     if (x < SKIP || i >= STOPS || x <= from(i) + REST + .01 || x >= from(i + 1)) return;
-    const end = way > 0 ? from(i + 1) + REST * .3 : from(i) + REST * .7, y1 = top(end), time = clamp(Math.abs(y1 - y0) / h / FLY, .25, 1) * 2100, t0 = performance.now();
+    const end = way > 0 ? from(i + 1) + REST * .3 : from(i) + REST * .7, y1 = top(end), time = clamp(Math.abs(y1 - y0) / h / FLY, .25, 1) * 2700, t0 = performance.now();
     const step = (now) => { const t = clamp((now - t0) / time), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; own = Math.round(y0 + (y1 - y0) * e); scrollTo({ top: own, behavior: 'instant' }); glide = t < 1 ? requestAnimationFrame(step) : 0; };
     glide = requestAnimationFrame(step);
   };
