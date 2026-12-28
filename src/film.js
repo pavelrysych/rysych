@@ -11,7 +11,7 @@ const set = tall ? 'm' : 'd';
 const big = !tall && matchMedia('(min-width: 1950px), (min-width: 1200px) and (min-resolution: 1.4dppx)').matches;
 const av1 = big && document.createElement('video').canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
 const thin = tall || navigator.connection?.saveData;
-const at = '/assets/story/', v = '?v=8';
+const at = '/assets/story/', v = '?v=9';
 const STOPS = 9, COUNT = 97;           // stored frames of a flight: a phone uses every one, a wide screen every fourth
 const REST = .42, FLY = 1.5;           // length of a stop and of a flight
 const SKIP = .22;                      // the first stop is shorter
@@ -121,7 +121,7 @@ if (root) {
     const want = Math.round(clamp(t) * (COUNT - 1)), way = Math.sign(want - (r.last ?? want)), f = r.frames, moved = want !== r.last; r.last = want;
     if (tall) {
       for (let k = 0; k < 9; k++) unpack(i, want + (way || 1) * k);
-      if (moved) r.open.forEach((m, k) => { if (m && Math.abs(k - want) > 14) { m.close(); r.open.delete(k); } });
+      if (moved) r.open.forEach((m, k) => { if (m && Math.abs(k - want) > 10) { m.close(); r.open.delete(k); } });
     } else if (moved) for (let k = 1; way && k < 5; k++) f[want + way * k]?.decode?.().catch(() => {});
     const at = tall ? (k) => r.open.get(k) : (k) => ready(f[k]) && f[k];
     for (let d = 0; d < COUNT; d++) { const m = at(want - d) || at(want + d); if (m) return m; }
@@ -251,7 +251,7 @@ if (root) {
     if (calm || touching || glide || !h) return;
     const y0 = scrollY, x = (y0 - root.offsetTop) / h + SKIP, i = Math.floor(x / (REST + FLY)) + 1;
     if (x < SKIP || i >= STOPS || x <= from(i) + REST + .01 || x >= from(i + 1)) return;
-    const end = way > 0 ? from(i + 1) + REST * .3 : from(i) + REST * .7, y1 = top(end), time = clamp(Math.abs(y1 - y0) / h / FLY, .25, 1) * 2700, t0 = performance.now();
+    const end = way > 0 ? from(i + 1) + REST * .3 : from(i) + REST * .7, y1 = top(end), time = clamp(Math.abs(y1 - y0) / h / FLY, .25, 1) * 3300, t0 = performance.now();
     const step = (now) => { const t = clamp((now - t0) / time), e = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2; own = Math.round(y0 + (y1 - y0) * e); scrollTo({ top: own, behavior: 'instant' }); glide = t < 1 ? requestAnimationFrame(step) : 0; };
     glide = requestAnimationFrame(step);
   };
