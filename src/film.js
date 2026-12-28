@@ -5,8 +5,11 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tall = innerWidth / innerHeight < .9;
 const set = tall ? 'm' : 'd';
+// A large sharp screen that plays AV1 gets the 2560 px loops and 1920 px flights: they weigh no more than the smaller H.264 ones.
+const big = !tall && matchMedia('(min-width: 1950px), (min-width: 1200px) and (min-resolution: 1.4dppx)').matches;
+const av1 = big && document.createElement('video').canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
 const thin = tall || navigator.connection?.saveData;
-const at = '/assets/story/', v = '?v=3';
+const at = '/assets/story/', v = '?v=4';
 const STOPS = 9, COUNT = 97;           // a phone uses every frame, a wide screen every fourth one
 const REST = .95, FLY = 1.8;           // length of a stop and of a flight
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -34,7 +37,7 @@ if (root) {
   const ready = (i) => i && i.complete && i.naturalWidth > 0;
   const picture = (src) => { const i = new Image(); i.decoding = 'async'; i.onload = wake; i.src = src; return i; };
   const stills = {}, reels = {};
-  const still = (i) => { const s = stills[i] ||= picture(`${at}rest${i}-${set}.webp${v}`); return ready(s) ? s : null; };
+  const still = (i) => { const s = stills[i] ||= picture(`${at}rest${i}-${big ? 'x' : set}.webp${v}`); return ready(s) ? s : null; };
   const load = async (i) => { // coarse frames first, so an early scroll already has something to show
     if (reels[i]) return reels[i].done;
     const order = [], seen = new Set(), frames = Array(COUNT);
@@ -57,7 +60,7 @@ if (root) {
   const clips = {};
   const clip = (name) => {
     if (clips[name]) return clips[name];
-    const e = clips[name] = document.createElement('video'), url = `${at}${name}-${set}.mp4${v}`, fly = name.startsWith('fly');
+    const e = clips[name] = document.createElement('video'), url = `${at}${name}-${av1 && !thin ? 'x' : set}.mp4${v}`, fly = name.startsWith('fly');
     e.muted = e.playsInline = true; e.loop = !fly; e.preload = 'auto'; e.tabIndex = -1; e.fly = fly;
     for (const a of ['muted', 'playsinline', 'disablepictureinpicture', 'disableremoteplayback']) e.setAttribute(a, ''); e.setAttribute('aria-hidden', 'true');
     if (fly) { e.style.zIndex = 0; fetch(url).then((r) => r.blob()).then((b) => { e.src = URL.createObjectURL(b); }).catch(() => { e.src = url; }); e.addEventListener('seeked', () => { e.at = e.currentTime; wake(); }); }
@@ -131,7 +134,7 @@ if (root) {
   };
 
   const measure = () => {
-    const d = Math.min(devicePixelRatio || 1, tall ? 2 : 1.5);
+    const d = Math.min(devicePixelRatio || 1, 2);
     w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
     c.setTransform(d, 0, 0, d, 0, 0); c.imageSmoothingQuality = 'high'; wake();
   };
