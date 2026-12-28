@@ -50,6 +50,7 @@ transform:translate(100px,300px) rotate(0deg) translate(-100px,-300px) scale(var
 .is-live .step__still{display:none}
 .is-live .stepx::before{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(#0000,#000000a8 55%,#000000d9)}
 .is-live .stepx>a.hit{position:absolute;inset:4.5rem 0 0;z-index:1}
+.hit[tabindex="-1"]:focus{outline:none}
 .words{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 3rem;align-items:end}
 .is-live .words{position:absolute;inset:auto var(--pad) clamp(1.75rem,4.6vh,3rem)}
 .words h1{font-size:clamp(3.25rem,9.6vw,10.5rem);letter-spacing:-.058em;line-height:.88;margin-left:-.05em}

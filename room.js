@@ -186,8 +186,26 @@ void main(){
   const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
   let at = -1, mx = 0, my = 0, tx = 0, ty = 0, seen = true, slow = 0, count = 0, prev = 0, dirty = 3;
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; } }, { passive: true });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; mouse = { target: e.target, x: e.clientX, y: e.clientY }; } }, { passive: true });
 
+  // Which screen is under this point of the page: the same ray the shader casts, against every screen. -1 for none.
+  let cam = null, over = -1, mouse = null;
+  const pick = (cx, cy) => {
+    if (!cam || solo) return -1;
+    const box = canvas.getBoundingClientRect(), nx = ((cx - box.left) / box.width) * 2 - 1 - cam.l[0], ny = 1 - ((cy - box.top) / box.height) * 2 - cam.l[1];
+    const { o, f, X } = cam, h = nx * TAN * (box.width / box.height), d = [f[0] + X[0] * h, ny * TAN, f[2] + X[2] * h];
+    let best = 1e6, found = -1;
+    P.forEach((q, n) => {
+      const sn = q[3], cn = Math.sqrt(1 - sn * sn), x = phone() ? q[0] - ease((cam.near - n - 1) / 0.8) * 2.6 : q[0];
+      const t = ((x - o[0]) * sn + (q[2] - o[2]) * cn) / (d[0] * sn + d[2] * cn);
+      if (t <= 0.05 || t >= best) return;
+      const px = o[0] + d[0] * t - x, py = o[1] + d[1] * t - q[1], pz = o[2] + d[2] * t - q[2];
+      if (Math.abs(px * cn - pz * sn) < 0.8 && Math.abs(py) < 0.5) { best = t; found = n; }
+    });
+    return found;
+  };
+  // a neighbour under the pointer lights up: a click takes the camera there
+  const aim = (e) => { const on = e.target.closest?.('.hit') ? pick(e.x, e.y) : -1; over = on >= 0 && on + 1 !== Math.round(cam.near) ? on : -1; };
   const progress = () => {
     // each step owns one stretch of scroll; the camera rests for the first and last part of it
     if (solo && phone()) return 0;
@@ -222,7 +240,7 @@ void main(){
     screens.forEach((s) => {
       const idx = solo ? 0 : s.i + 1, away = Math.abs(near - idx), all = near < 0.6 && !phone();
       film(s, solo || away < 0.75 || (near < 0.6 && s.i === 0) || (all && (count + s.i) % 2 === 0) || (all && !s.use), solo ? true : away < 0.3);
-      const on = solo ? 1 : near < 1 ? mix(1, s.i === 0 ? 1 : 0.32, k) : Math.max(0.32, 1 - away * 0.68);
+      const on = solo ? 1 : near < 1 ? mix(1, s.i === 0 ? 1 : 0.32, k) : Math.max(s.i === over ? 0.85 : 0.32, 1 - away * 0.68);
       s.lit += ((s.ready ? on : 0) - s.lit) * (1 - Math.exp(-dt / 260));
     });
     if (count++ % 1 === 0) {
@@ -238,6 +256,8 @@ void main(){
       el.classList.toggle('is-on', v > 0.5);
     });
     room.style.setProperty('--at', near.toFixed(3));
+    cam = { o, f, X, l: [mix(a.l[0], b.l[0], k), mix(a.l[1], b.l[1], k)], near };
+    if (mouse) aim(mouse);
     // slower machines get fewer pixels, not fewer frames
     if (count > 30) { slow = mix(slow, dt, 0.06); if (slow > 25 && scale > floor && count % 40 === 0) { scale = Math.max(floor, scale * 0.85); slow = 16; layout(); } }
   };
@@ -253,6 +273,12 @@ void main(){
     const total = room.offsetHeight - (H || innerHeight);
     scrollTo({ top: room.offsetTop + (total * q) / (poses.length - 1), behavior: smooth ? 'smooth' : 'instant' });
   };
+  room.addEventListener('click', (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest('.hit')) return;
+    const n = pick(e.clientX, e.clientY);
+    if (n < 0 || n + 1 === Math.round(cam.near)) return; // the screen in front, or none: its own link
+    e.preventDefault(); e.stopPropagation(); goTo(n + 1, true);
+  }, true);
   steps.forEach((el, q) => el.addEventListener('focusin', (e) => { if (!el.classList.contains('is-on') && e.target.matches(':focus-visible')) goTo(q, false); }));
   document.querySelectorAll('[data-goto]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); goTo(+el.dataset.goto, true); }));
   if (location.hash === '#work' && !solo) requestAnimationFrame(() => goTo(1, false));
