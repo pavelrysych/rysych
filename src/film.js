@@ -20,6 +20,13 @@ if (root) {
   const shade = root.querySelector('.film__shade');
   const beats = [...root.querySelectorAll('.beat')];  // one per stop, in order
   const ticks = [...root.querySelectorAll('.film__track a')];
+  // The place and the year are typed letter by letter, like the opening titles of a mission.
+  root.querySelectorAll('.beat__where').forEach((el) => {
+    const text = el.textContent, type = document.createElement('span'), read = document.createElement('span');
+    type.className = 'beat__type'; type.setAttribute('aria-hidden', 'true'); read.className = 'visually-hidden'; read.textContent = text;
+    [...text].forEach((ch, n) => { const i = document.createElement('i'); i.textContent = ch; i.style.setProperty('--n', n + 6); type.append(i); });
+    el.replaceChildren(read, type);
+  });
   root.style.height = `${(LENGTH + 1) * 100}svh`;
   let w = 0, h = 0, p = null, running = false, last = 0;
 
@@ -89,6 +96,7 @@ if (root) {
       const a = from(k + 1), b = a + REST, o = k === 0 ? 1 - part(p, .45, .85) : k === STOPS - 1 ? part(p, a - .25, a + .1) : Math.min(part(p, a - .3, a + .02), 1 - part(p, b - .06, b + .24));
       const x = calm ? +(k === i - 1) : o; dark = Math.max(dark, x);
       if (el.o !== x) { el.o = x; el.style.opacity = x; el.style.transform = calm ? '' : `translateY(${(p < a + REST / 2 ? 1 : -1) * (1 - x) * 22}px)`; el.style.visibility = x > .01 ? 'visible' : 'hidden'; }
+      if (x > .5 !== el.typed && (x > .5 || x < .02)) { el.typed = x > .5; el.classList.toggle('is-in', el.typed); }
     });
     shade.style.opacity = dark;
     const here = t > .5 ? i + 1 : i; if (root.dataset.stop != here) root.dataset.stop = here; ticks.forEach((a, k) => a.toggleAttribute('aria-current', k + 1 === here));
