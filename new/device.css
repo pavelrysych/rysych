@@ -11,6 +11,13 @@ html, body { overflow-x: clip; }
 .home main > section { margin-top: clamp(110px, 15vw, 220px); }
 .home h2 { font-size: clamp(38px, 5.4vw, 80px); letter-spacing: -.052em; line-height: 1.02; }
 
+.back { display: inline-flex; align-items: center; gap: 9px; flex: none; margin-right: auto; padding: 9px 17px 9px 13px !important; border-radius: 99px; background: var(--fill); color: inherit; font-weight: 500; white-space: nowrap; transition: background .2s; }
+.back:hover { background: var(--fill-hover); }
+.on-film .back { background: #ffffff2e; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.on-film .back:hover { background: #ffffff47; }
+.back svg { flex: none; }
+.back__short { display: none; }
+
 /* ---------- Film: a tall section with a pinned stage; film.js sets its height ---------- */
 
 .home main > .film { position: relative; margin: 0 calc(50% - 50vw); background: #000; }
@@ -27,8 +34,8 @@ html, body { overflow-x: clip; }
 .home .beat h1 { font-size: clamp(42px, 5.4vw, 84px); letter-spacing: -.052em; line-height: 1; text-wrap: balance; }
 .beat--open { max-width: 40rem; }
 .beat p { max-width: 25em; margin-top: 16px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.38; letter-spacing: -.018em; text-wrap: pretty; }
-.beat:has(.beat__where) { max-width: 44rem; }
-.home .beat:has(.beat__where) h2 { font-size: clamp(44px, 6.4vw, 104px); font-weight: 700; letter-spacing: -.035em; line-height: .92; text-transform: uppercase; white-space: nowrap; }
+.beat--act { max-width: 44rem; }
+.home .beat--act h2 { font-size: clamp(44px, 6.4vw, 104px); font-weight: 700; letter-spacing: -.035em; line-height: .92; text-transform: uppercase; white-space: nowrap; }
 .beat .beat__where { margin-top: 14px; font-size: clamp(15px, 1.15vw, 18px); font-weight: 600; letter-spacing: .11em; line-height: 1.3; text-transform: uppercase; }
 /* The caption types itself in when the camera stops. */
 .beat__type i { font-style: normal; opacity: 0; }
@@ -97,16 +104,6 @@ html, body { overflow-x: clip; }
 .specs dd { max-width: 36em; text-wrap: pretty; }
 
 
-.plug { position: relative; display: grid; align-items: end; overflow: hidden; min-height: min(100svh, 900px); margin-inline: calc(50% - 50vw); padding: 0 max(var(--gut), calc(50vw - var(--page) / 2)) clamp(48px, 8vw, 104px); background: #000; color: #fff; }
-.plug picture, .plug img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.plug > div { position: relative; }
-.plug > div::before { content: ""; position: absolute; inset: -140px -100vw -200px; background: linear-gradient(#0000, #000d 55%); }
-.plug > div > * { position: relative; }
-.plug h2 { max-width: 9em; font-size: clamp(44px, 7.4vw, 112px); }
-.plug p { max-width: 30em; margin-top: 20px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; text-wrap: pretty; }
-.plug .btn { background: #fff; color: #000; }
-.plug .btn--glass { background: #ffffff2e; color: #fff; }
-
 @media (max-width: 760px) {
   .film__track { display: none; }
   .film__shade { background: linear-gradient(#0000 42%, #0008 64%, #000c); }
@@ -115,11 +112,13 @@ html, body { overflow-x: clip; }
   [data-stop="2"] .film__shade, [data-stop="3"] .film__shade { background: linear-gradient(#000c, #0009 32%, #0000 60%); }
   .home .beat h1 { font-size: min(11.5vw, 5.4svh); }
   .home .beat h2 { font-size: min(10vw, 4.8svh); }
-  .home .beat:has(.beat__where) h2 { font-size: min(12.4vw, 6.6svh); }
+  .home .beat--act h2 { font-size: min(12.4vw, 6.6svh); }
   .beat .beat__where { margin-top: 10px; font-size: 14px; }
   .beat p { margin-top: 10px; font-size: 17px; }
   .beat .actions { margin-top: 18px; }
-  .home .site-nav a { font-size: 15px; }
+  .home .site-nav a, .back { font-size: 15px; }
+  .back__long { display: none; }
+  .back__short { display: inline; }
   .knob__text { text-align: left; min-height: 6.6em; }
   .knob__stage { height: clamp(500px, 146vw, 900px); }
   .knob__stage.no-gl { background-image: url("/new/assets/device-tall.webp"); }
