@@ -11,7 +11,7 @@ const set = tall ? 'm' : 'd';
 const big = !tall && matchMedia('(min-width: 1950px), (min-width: 1200px) and (min-resolution: 1.4dppx)').matches;
 const av1 = big && document.createElement('video').canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
 const thin = tall || navigator.connection?.saveData;
-const at = '/assets/story/', v = '?v=9';
+const at = '/assets/story/', v = '?v=10';
 const STOPS = 9, COUNT = 97;           // stored frames of a flight: a phone uses every one, a wide screen every fourth
 const REST = .42, FLY = 1.5;           // length of a stop and of a flight
 const SKIP = .22;                      // the first stop is shorter
@@ -26,10 +26,12 @@ const size = (s) => [s.videoWidth || s.naturalWidth || s.width, s.videoHeight ||
 
 /* ---------- The painter: one picture, or one bending into another ---------- */
 const VERT = 'attribute vec2 p;varying vec2 q;void main(){q=p*vec2(.5,-.5)+.5;gl_Position=vec4(p,0,1);}';
-const FRAG = `precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform vec2 cover,crop;uniform float w,tile,next,mixT,use;
+const FRAG = `precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform vec2 cover,crop,sa,sb;uniform float w,tile,next,mixT,use;
+vec3 fine(sampler2D t,vec2 x,vec2 s){vec2 p=x*s,c=floor(p-.5)+.5,f=p-c,g=f*f,h=g*f,u=-.5*h+g-.5*f,v=1.5*h-2.5*g+1.,m=-1.5*h+2.*g+.5*f,n=.5*h-.5*g,k=v+m,o=(c+m/k)/s,a=(c-1.)/s,b=(c+2.)/s;
+vec4 r=vec4(texture2D(t,o).rgb,1.)*k.x*k.y+vec4(texture2D(t,vec2(o.x,a.y)).rgb,1.)*k.x*u.y+vec4(texture2D(t,vec2(a.x,o.y)).rgb,1.)*u.x*k.y+vec4(texture2D(t,vec2(b.x,o.y)).rgb,1.)*n.x*k.y+vec4(texture2D(t,vec2(o.x,b.y)).rgb,1.)*k.x*n.y;return clamp(r.rgb/r.a,0.,1.);}
 vec3 look(vec2 x,float n){vec2 c=vec2(mod(n,8.),floor(n/8.)),m=vec2(.5/128.,.5/72.);vec3 v=texture2D(F,(c+clamp(vec2(crop.x+x.x*crop.y,x.y),m,1.-m))/vec2(8.,ROWS)).rgb;return vec3((v.rg*255.-128.)/127.*vec2(.07/crop.y,.07*1.7778),v.b);}
-void main(){vec2 x=(q-.5)*cover+.5;if(use<.5){gl_FragColor=vec4(texture2D(B,x).rgb,1.);return;}
-vec3 l=use<1.5?vec3(0.):mix(look(x,tile),look(x,next),mixT);vec2 u=l.xy;float z=mix(w,smoothstep(.4,.6,w),l.z);vec3 a=texture2D(A,clamp(x+u*z,0.,1.)).rgb,b=texture2D(B,clamp(x-u*(1.-z),0.,1.)).rgb;gl_FragColor=vec4(mix(a,b,z),1.);}`; // l.z: a display, its picture changes at once and leaves no double
+void main(){vec2 x=(q-.5)*cover+.5;if(use<.5){gl_FragColor=vec4(fine(B,x,sb),1.);return;}
+vec3 l=use<1.5?vec3(0.):mix(look(x,tile),look(x,next),mixT);vec2 u=l.xy;float z=mix(w,smoothstep(.4,.6,w),l.z);vec3 a=fine(A,clamp(x+u*z,0.,1.),sa),b=fine(B,clamp(x-u*(1.-z),0.,1.),sb);gl_FragColor=vec4(mix(a,b,z),1.);}`; // fine: a picture enlarged with sharp edges instead of soft ones. // l.z: a display, its picture changes at once and leaves no double
 const ROWS = 8;                        // rows of tiles in every flow sheet
 const painter = (canvas, plain) => {
   const gl = !plain && canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
@@ -41,7 +43,7 @@ const painter = (canvas, plain) => {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG.replace('ROWS', `${ROWS}.`))); gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-  const u = (n) => gl.getUniformLocation(pr, n), U = Object.fromEntries(['cover', 'crop', 'w', 'tile', 'next', 'mixT', 'use'].map((n) => [n, u(n)]));
+  const u = (n) => gl.getUniformLocation(pr, n), U = Object.fromEntries(['cover', 'crop', 'sa', 'sb', 'w', 'tile', 'next', 'mixT', 'use'].map((n) => [n, u(n)]));
   const tex = [0, 1, 2].map((n) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${k}`], gl[x]); return t; });
   ['A', 'B', 'F'].forEach((n, k) => gl.uniform1i(u(n), k));
   const send = (n, s, raw) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, raw ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s); };
@@ -51,10 +53,10 @@ const painter = (canvas, plain) => {
     // b: the picture. a, w: the frame it is bending from and how far. flow: sheet and place in it.
     draw(b, a, w, flow) {
       const [sw, h] = size(b), r = (canvas.width / canvas.height) / (sw / h);
-      gl.uniform2f(U.cover, r > 1 ? 1 : r, r > 1 ? 1 / r : 1); send(1, b);
+      gl.uniform2f(U.cover, r > 1 ? 1 : r, r > 1 ? 1 / r : 1); gl.uniform2f(U.sb, sw, h); send(1, b);
       const bend = a && w < 1; gl.uniform1f(U.use, bend ? flow ? 2 : 1 : 0);
       if (bend) {
-        if (held !== a.key) { send(0, a.src); held = a.key; }
+        if (held !== a.key) { gl.uniform2f(U.sa, ...size(a.src)); send(0, a.src); held = a.key; }
         const f = flow?.sheet; if (f && sheet !== f) { send(2, f, true); sheet = f; }
         if (f) { const n = clamp(flow.place, 0, flow.count - 1); gl.uniform2f(U.crop, flow.left, WINDOW); gl.uniform1f(U.tile, Math.floor(n)); gl.uniform1f(U.next, Math.min(flow.count - 1, Math.floor(n) + 1)); gl.uniform1f(U.mixT, n % 1); }
         gl.uniform1f(U.w, w);
