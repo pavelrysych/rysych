@@ -186,11 +186,12 @@ void main(){
   const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
   let at = -1, mx = 0, my = 0, tx = 0, ty = 0, seen = true, slow = 0, count = 0, prev = 0, dirty = 3;
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; mouse = { target: e.target, x: e.clientX, y: e.clientY }; } }, { passive: true });
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !held?.on) { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; mouse = { target: e.target, x: e.clientX, y: e.clientY }; } }, { passive: true });
 
   // Which screen is under this point of the page: the same ray the shader casts, against every screen. -1 for none.
-  let cam = null, over = -1, mouse = null;
+  let cam = null, over = -1, mouse = null, touch = null;
   const pick = (cx, cy) => {
+    touch = null;
     if (!cam || solo) return -1;
     const box = canvas.getBoundingClientRect(), nx = ((cx - box.left) / box.width) * 2 - 1 - cam.l[0], ny = 1 - ((cy - box.top) / box.height) * 2 - cam.l[1];
     const { o, f, X } = cam, h = nx * TAN * (box.width / box.height), d = [f[0] + X[0] * h, ny * TAN, f[2] + X[2] * h];
@@ -200,12 +201,106 @@ void main(){
       const t = ((x - o[0]) * sn + (q[2] - o[2]) * cn) / (d[0] * sn + d[2] * cn);
       if (t <= 0.05 || t >= best) return;
       const px = o[0] + d[0] * t - x, py = o[1] + d[1] * t - q[1], pz = o[2] + d[2] * t - q[2];
-      if (Math.abs(px * cn - pz * sn) < 0.8 && Math.abs(py) < 0.5) { best = t; found = n; }
+      if (Math.abs(px * cn - pz * sn) < 0.8 && Math.abs(py) < 0.5) { best = t; found = n; touch = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]; }
     });
     return found;
   };
   // a neighbour under the pointer lights up: a click takes the camera there
-  const aim = (e) => { const on = e.target.closest?.('.hit') ? pick(e.x, e.y) : -1; over = on >= 0 && on + 1 !== Math.round(cam.near) ? on : -1; };
+  const aim = (e) => { const on = e.target.closest?.('.hit') ? pick(e.x, e.y) : -1; over = on >= 0 && on + 1 !== Math.round(cam.near) ? on : -1; room.classList.toggle('can-drag', on >= 0 && !phone()); };
+
+  /* ---------- the row can be pulled with the mouse ---------- */
+  // On the first screen the whole row slides past (row: how many screens have gone by). Closer up the pull moves the scroll.
+  const STEP = [1.9, 0, -2], last = N - 1;
+  let row = 0, rowTo = 0, rowV = 0, held = null, free = null, shift = 0, jump = null, eye = null;
+  const turn = (y) => (y > 0 ? y - 2 * Math.PI : y);
+  const pose = (near) => {
+    const i = Math.min(poses.length - 2, Math.max(0, Math.floor(near))), k = near - i, a = poses[i], b = poses[i + 1];
+    const arc = solo ? 0 : Math.sin(Math.PI * k), yaw = mix(turn(a.yaw), turn(b.yaw), k), back = i === 0 ? 0 : arc * 0.75;
+    const o = [0, 1, 2].map((q) => mix(a.o[q], b.o[q], k));
+    o[0] -= Math.sin(yaw) * back; o[2] -= Math.cos(yaw) * back; o[1] += arc * (i === 0 ? 0 : 0.1);
+    if (i === 0 && row) { o[0] += STEP[0] * row * (1 - k); o[2] += STEP[2] * row * (1 - k); }
+    return { o, yaw, l: [mix(a.l[0], b.l[0], k), mix(a.l[1], b.l[1], k)], near };
+  };
+  const nearOf = (v) => { const i = Math.min(poses.length - 2, Math.floor(v)); return i + ease((v - i - 0.14) / 0.72); };
+  const atOf = (near) => { // the other way round: which scroll shows this place
+    const i = Math.min(poses.length - 2, Math.floor(near)); let a = 0, b = 1;
+    for (let n = 0; n < 30; n++) { const m = (a + b) / 2; if (ease(m) < near - i) a = m; else b = m; }
+    return near - i < 1e-4 ? i : near - i > 1 - 1e-4 ? i + 1 : i + 0.14 + 0.72 * a;
+  };
+  const wide = () => TAN * (W / H);
+  const across = (c, w) => { const f = [Math.sin(c.yaw), Math.cos(c.yaw)], v = [w[0] - c.o[0], w[2] - c.o[2]]; return (-v[0] * f[1] + v[1] * f[0]) / ((v[0] * f[0] + v[1] * f[1]) * wide()) + c.l[0]; };
+  const soft = (x, a, b) => (x < a ? a - 0.3 * (1 - Math.exp((x - a) / 0.3)) : x > b ? b + 0.3 * (1 - Math.exp((b - x) / 0.3)) : x);
+  const pull = (x) => { // the point that was taken stays under the pointer
+    const nx = ((x - held.box.left) / held.box.width) * 2 - 1;
+    if (held.intro) {
+      const f = [Math.sin(held.yaw), Math.cos(held.yaw)], v = [held.w[0] - held.o[0], held.w[2] - held.o[2]], K = wide();
+      const lat = -v[0] * f[1] + v[1] * f[0], deep = v[0] * f[0] + v[1] * f[1], dl = -STEP[0] * f[1] + STEP[2] * f[0], dd = STEP[0] * f[0] + STEP[2] * f[1];
+      const n = Math.min(nx - held.l, (dl - 0.14) / (K * dd));
+      return soft((lat - n * K * deep) / (dl - n * K * dd), 0, last);
+    }
+    let a = Math.max(1, held.from - 1.6), b = Math.min(N, held.from + 1.6);
+    const gap = nx - held.miss, left = across(pose(a), held.w), right = across(pose(b), held.w);
+    shift = gap > left && a === 1 ? -0.5 * (1 - Math.exp((left - gap) * 1.4)) : gap < right && b === N ? 0.5 * (1 - Math.exp((gap - right) * 1.4)) : 0;
+    for (let n = 0; n < 26; n++) { const m = (a + b) / 2; if (across(pose(m), held.w) > gap) a = m; else b = m; }
+    return (a + b) / 2;
+  };
+  const top = (v) => room.offsetTop + ((room.offsetHeight - (H || innerHeight)) * v) / (poses.length - 1);
+  const fly = (q) => { // straight to a screen, not past all the others
+    jump = { from: eye, text: Math.round(cam.near), t: 0 };
+    if (q === null) at = progress(); else { scrollTo({ top: top(q), behavior: 'instant' }); at = q; }
+    row = rowTo = rowV = shift = 0; free = null;
+  };
+  const release = () => {
+    const h = held; held = null; room.classList.remove('is-dragging');
+    if (!h?.on) return;
+    const was = h.intro ? h.row : h.from, is = h.intro ? row : h.v, thrown = is + Math.max(-1.4, Math.min(1.4, h.speed * 0.2));
+    let q = Math.round(thrown); if (q === Math.round(was) && Math.abs(is - was) > 0.16) q += Math.sign(is - was);
+    const s = Math.max(-7, Math.min(7, h.speed));
+    if (h.intro) { rowTo = Math.max(0, Math.min(last, q)); rowV = s; } else free = { v: is, to: Math.max(1, Math.min(N, q)), s };
+    const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+    addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, { capture: true }), 60);
+  };
+  room.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button || !cam || solo || phone() || jump || !e.target.closest('.hit')) return;
+    const n = pick(e.clientX, e.clientY), w = touch; if (n < 0 || (cam.near > 0.03 && cam.near < 0.97)) return;
+    const box = canvas.getBoundingClientRect(), intro = cam.near <= 0.03, now = free ? free.v : cam.near;
+    held = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, box, w, intro, row, from: now, v: now, speed: 0, t: performance.now(), yaw: cam.yaw, l: cam.l[0], o: [cam.o[0] - STEP[0] * row, 0, cam.o[2] - STEP[2] * row], miss: 0 };
+    if (!intro) held.miss = ((e.clientX - box.left) / box.width) * 2 - 1 - across(pose(now), w); // what the tilt after the mouse adds
+    rowTo = row; rowV = 0; free = null;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!held || e.pointerId !== held.id) return;
+    if (!(e.buttons & 1)) return release();
+    if (!held.on) {
+      if (Math.abs(e.clientX - held.x) < 6 || Math.abs(e.clientX - held.x) < Math.abs(e.clientY - held.y)) return;
+      held.on = true; room.classList.add('is-dragging'); try { room.setPointerCapture(held.id); } catch { /* the pointer is gone */ }
+    }
+    held.to = pull(e.clientX);
+  });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (held && e.pointerId === held.id) release(); });
+  room.addEventListener('dragstart', (e) => e.preventDefault());
+  addEventListener('wheel', () => { free = null; }, { passive: true });
+  const slide = (dt) => { // one frame of the pull, of the throw after it, or of the way back into place
+    const s = dt / 1000;
+    if (held?.on && held.to !== undefined) {
+      const is = held.intro ? row : held.v, next = is + (held.to - is) * (1 - Math.exp(-dt / 28));
+      held.speed += ((next - is) / Math.max(s, 0.001) - held.speed) * 0.35;
+      if (held.intro) { row = next; rowTo = row; } else { held.v = next; at = atOf(next); scrollTo({ top: top(at), behavior: 'instant' }); }
+      return true;
+    }
+    if (row !== rowTo) { // a spring without a bounce
+      for (let n = 0; n < 4; n++) { rowV += (64 * (rowTo - row) - 16 * rowV) * s / 4; row += rowV * s / 4; }
+      if (Math.abs(rowTo - row) < 0.0006 && Math.abs(rowV) < 0.01) { row = rowTo; rowV = 0; }
+    }
+    if (shift && !held?.on) { shift *= Math.exp(-dt / 90); if (Math.abs(shift) < 0.001) shift = 0; }
+    if (free) {
+      for (let n = 0; n < 4; n++) { free.s += (64 * (free.to - free.v) - 16 * free.s) * s / 4; free.v += free.s * s / 4; }
+      const done = Math.abs(free.to - free.v) < 0.0008 && Math.abs(free.s) < 0.01;
+      at = done ? free.to : atOf(Math.max(1, Math.min(N, free.v))); scrollTo({ top: top(at), behavior: 'instant' }); if (done) free = null;
+      return true;
+    }
+    return false;
+  };
   const progress = () => {
     // each step owns one stretch of scroll; the camera rests for the first and last part of it
     if (solo && phone()) return 0;
@@ -220,44 +315,47 @@ void main(){
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
     if (!cw || !ch) return;
     if (Math.abs(cw - W) > 0.5 || Math.abs(ch - H) > 0.5) layout();
-    const goal = progress();
-    if (at < 0) at = goal;
     const dt = Math.min(64, now - prev); prev = now;
-    at += (goal - at) * (1 - Math.exp(-dt / 95));
-    if (Math.abs(goal - at) < 0.0004) at = goal;
-    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
-    const i = Math.min(poses.length - 2, Math.floor(at)), k = ease((at - i - 0.14) / 0.72);
-    const a = poses[i], b = poses[i + 1], arc = solo ? 0 : Math.sin(Math.PI * k);
-    const yaw = mix(a.yaw > 0 ? a.yaw - 2 * Math.PI : a.yaw, b.yaw > 0 ? b.yaw - 2 * Math.PI : b.yaw, k) + mx * 0.03;
-    const back = i === 0 ? 0 : arc * 0.75;
-    const f = [Math.sin(yaw), 0, Math.cos(yaw)];
-    const X = [-f[2], 0, f[0]];
-    const o = [0, 1, 2].map((q) => mix(a.o[q], b.o[q], k));
-    o[0] += -f[0] * back + X[0] * mx * 0.16; o[2] += -f[2] * back + X[2] * mx * 0.16; o[1] += arc * (i === 0 ? 0 : 0.1) - my * 0.06;
-    const near = i + k;
+    const pulled = !solo && slide(dt), goal = progress();
+    if (at < 0) at = goal;
+    if (!pulled) { at += (goal - at) * (1 - Math.exp(-dt / 95)); if (Math.abs(goal - at) < 0.0004) at = goal; }
+    // the page is scrolled on from a row that was pulled: the camera goes to the screen that stands in front
+    if (row && !held && !jump && goal > 0.015) fly(goal < 0.9 ? Math.round(rowTo) + 1 : null);
+    if (!held?.on) { mx += (tx - mx) * 0.05; my += (ty - my) * 0.05; }
+    let c = pose(nearOf(at)), show = null;
+    if (jump) {
+      jump.t += dt / 1150; const w = ease(jump.t), g = jump.from;
+      c = { o: c.o.map((q, n) => mix(g.o[n], q, w)), yaw: mix(g.yaw, c.yaw, w), l: [mix(g.l[0], c.l[0], w), mix(g.l[1], c.l[1], w)], near: c.near };
+      if (jump.text !== Math.round(c.near)) show = [jump.text, 1 - ease(w / 0.4), ease((w - 0.5) / 0.5)];
+      if (jump.t >= 1) jump = null;
+    }
+    eye = { o: [...c.o], yaw: c.yaw, l: [...c.l] };
+    const near = c.near, k = near < 1 ? near : 1, yaw = c.yaw + mx * 0.03, f = [Math.sin(yaw), 0, Math.cos(yaw)], X = [-f[2], 0, f[0]], o = c.o;
+    o[0] += X[0] * (mx * 0.16 + shift); o[2] += X[2] * (mx * 0.16 + shift); o[1] -= my * 0.06;
     // on a phone the screens stand in one queue: the one you have seen slides aside
     if (!solo && phone()) gl.uniform4fv(u.P, P.flatMap((q, n) => [q[0] - ease((near - n - 1) / 0.8) * 2.6, q[1], q[2], q[3]]));
     screens.forEach((s) => {
       const idx = solo ? 0 : s.i + 1, away = Math.abs(near - idx), all = near < 0.6 && !phone();
-      film(s, solo || away < 0.75 || (near < 0.6 && s.i === 0) || (all && (count + s.i) % 2 === 0) || (all && !s.use), solo ? true : away < 0.3);
+      film(s, solo || away < 0.75 || (near < 0.6 && s.i === Math.round(row)) || (all && (count + s.i) % 2 === 0) || (all && !s.use), solo ? true : away < 0.3);
       const on = solo ? 1 : near < 1 ? mix(1, s.i === 0 ? 1 : 0.32, k) : Math.max(s.i === over ? 0.85 : 0.32, 1 - away * 0.68);
       s.lit += ((s.ready ? on : 0) - s.lit) * (1 - Math.exp(-dt / 260));
     });
     if (count++ % 1 === 0) {
       gl.uniform2f(u.R, canvas.width, canvas.height);
       gl.uniform3fv(u.O, o); gl.uniform3fv(u.F, f); gl.uniform3fv(u.X, X);
-      gl.uniform2f(u.L, mix(a.l[0], b.l[0], k), mix(a.l[1], b.l[1], k));
+      gl.uniform2f(u.L, c.l[0], c.l[1]);
       gl.uniform1f(u.T, TAN); gl.uniform1f(u.E, (now % 1000) / 1000); gl.uniform1fv(u.A, screens.map((s) => s.lit));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     steps.forEach((el, q) => {
-      const v = Math.max(0, Math.min(1, 1 - (Math.abs(near - q) - 0.06) / 0.2));
+      let v = Math.max(0, Math.min(1, 1 - (Math.abs(near - q) - 0.06) / 0.2));
+      if (show) v = q === show[0] ? show[1] : v * show[2]; // on a straight flight one text leaves before the other comes
       el.style.setProperty('--on', v.toFixed(3));
       el.classList.toggle('is-on', v > 0.5);
     });
     room.style.setProperty('--at', near.toFixed(3));
-    cam = { o, f, X, l: [mix(a.l[0], b.l[0], k), mix(a.l[1], b.l[1], k)], near };
-    if (mouse) aim(mouse);
+    cam = { o, f, X, l: c.l, near, yaw };
+    if (mouse && !held?.on) aim(mouse);
     // slower machines get fewer pixels, not fewer frames
     if (count > 30) { slow = mix(slow, dt, 0.06); if (slow > 25 && scale > floor && count % 40 === 0) { scale = Math.max(floor, scale * 0.85); slow = 16; layout(); } }
   };
@@ -277,10 +375,10 @@ void main(){
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.target.closest('.hit')) return;
     const n = pick(e.clientX, e.clientY);
     if (n < 0 || n + 1 === Math.round(cam.near)) return; // the screen in front, or none: its own link
-    e.preventDefault(); e.stopPropagation(); goTo(n + 1, true);
+    e.preventDefault(); e.stopPropagation(); if (cam.near < 0.5 || Math.abs(n + 1 - cam.near) > 1.5) fly(n + 1); else goTo(n + 1, true);
   }, true);
   steps.forEach((el, q) => el.addEventListener('focusin', (e) => { if (!el.classList.contains('is-on') && e.target.matches(':focus-visible')) goTo(q, false); }));
-  document.querySelectorAll('[data-goto]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); goTo(+el.dataset.goto, true); }));
+  document.querySelectorAll('[data-goto]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); if (row) fly(+el.dataset.goto); else goTo(+el.dataset.goto, true); }));
   if (location.hash === '#work' && !solo) requestAnimationFrame(() => goTo(1, false));
   requestAnimationFrame((t) => { prev = t; frame(t); });
 })();
