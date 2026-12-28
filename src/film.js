@@ -27,9 +27,9 @@ const size = (s) => [s.videoWidth || s.naturalWidth || s.width, s.videoHeight ||
 /* ---------- The painter: one picture, or one bending into another ---------- */
 const VERT = 'attribute vec2 p;varying vec2 q;void main(){q=p*vec2(.5,-.5)+.5;gl_Position=vec4(p,0,1);}';
 const FRAG = `precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform vec2 cover,crop;uniform float w,tile,next,mixT,use;
-vec2 look(vec2 x,float n){vec2 c=vec2(mod(n,8.),floor(n/8.)),m=vec2(.5/128.,.5/72.);return (texture2D(F,(c+clamp(vec2(crop.x+x.x*crop.y,x.y),m,1.-m))/vec2(8.,ROWS)).rg*255.-128.)/127.*vec2(.07/crop.y,.07*1.7778);}
+vec3 look(vec2 x,float n){vec2 c=vec2(mod(n,8.),floor(n/8.)),m=vec2(.5/128.,.5/72.);vec3 v=texture2D(F,(c+clamp(vec2(crop.x+x.x*crop.y,x.y),m,1.-m))/vec2(8.,ROWS)).rgb;return vec3((v.rg*255.-128.)/127.*vec2(.07/crop.y,.07*1.7778),v.b);}
 void main(){vec2 x=(q-.5)*cover+.5;if(use<.5){gl_FragColor=vec4(texture2D(B,x).rgb,1.);return;}
-vec2 u=use<1.5?vec2(0.):mix(look(x,tile),look(x,next),mixT);vec3 a=texture2D(A,clamp(x+u*w,0.,1.)).rgb,b=texture2D(B,clamp(x-u*(1.-w),0.,1.)).rgb;gl_FragColor=vec4(mix(a,b,w),1.);}`;
+vec3 l=use<1.5?vec3(0.):mix(look(x,tile),look(x,next),mixT);vec2 u=l.xy;float z=mix(w,smoothstep(.4,.6,w),l.z);vec3 a=texture2D(A,clamp(x+u*z,0.,1.)).rgb,b=texture2D(B,clamp(x-u*(1.-z),0.,1.)).rgb;gl_FragColor=vec4(mix(a,b,z),1.);}`; // l.z: a display, its picture changes at once and leaves no double
 const ROWS = 8;                        // rows of tiles in every flow sheet
 const painter = (canvas, plain) => {
   const gl = !plain && canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
@@ -89,7 +89,7 @@ if (root) {
   const picture = (src) => { const i = new Image(); i.decoding = 'async'; i.onload = wake; i.src = src; return i; };
   const stills = {}, reels = {}, sheets = {};
   const still = (i) => { const s = stills[i] ||= picture(`${at}rest${i}-${big ? 'x' : set}.webp${v}`); return ready(s) ? s : null; };
-  const sheet = (i) => { if (!paint.bends) return null; const s = sheets[i] ||= picture(`${at}rest${i}-f.webp${v}`); return ready(s) ? s : null; };
+  const sheet = (i) => { if (!paint.bends) return null; const s = sheets[i] ||= picture(`${at}rest${i}-f.webp?v=7`); return ready(s) ? s : null; };
   // A phone keeps the packed frames and unpacks a few of them ahead of the camera, off the main thread.
   const load = async (i) => { // coarse frames first, so an early scroll already has something to show
     if (reels[i]) return reels[i].done;
