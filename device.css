@@ -1,57 +1,45 @@
-/* The homepage: one signal travels through the body, and the scroll moves the camera.
-   The film is dark and fills the screen; below it the page is white and still.
-   Red marks a fault, electric blue marks the current. Scripts are in src/, built into device.js. */
+/* The homepage: the résumé is a film in first person, and the scroll moves the camera from year to year.
+   The film fills the screen; below it the page is white and still. Scripts are in src/, built into device.js. */
 
 html, body { overflow-x: clip; }
 :root { --volt: #2f6bff; }
-.home .site-header { position: fixed; inset: 0 0 auto; z-index: 30; background: none; color: #fff; mix-blend-mode: difference; }
-.home .site-nav a { color: #fff; }
-.home .motion-toggle { flex: none; background: none; color: #fff; }
+.home .site-header { position: fixed; inset: 0 0 auto; z-index: 30; background: none; color: var(--text); transition: color .2s; }
+.home .site-nav a { color: inherit; }
+.home.on-film .site-header { color: #fff; }
+.home:not(.on-film) .site-header { background: #fff; box-shadow: 0 0 0 100vmax #fff; clip-path: inset(0 -100vmax); }
+.home .motion-toggle { flex: none; background: none; color: inherit; }
 .home main > section { margin-top: clamp(110px, 15vw, 220px); }
 .home h2 { font-size: clamp(38px, 5.4vw, 80px); letter-spacing: -.052em; line-height: 1.02; }
 
-/* ---------- Film: a tall section with a pinned stage ---------- */
+/* ---------- Film: a tall section with a pinned stage; film.js sets its height ---------- */
 
-.home main > .film { position: relative; margin: 0 calc(50% - 50vw); }
-.film--sight { height: 1400svh; background: #000; }
-.home main > .film + .film { margin-top: -100svh; }
-.film--sight { z-index: 5; }
-.film--brain { z-index: 4; height: 880svh; }
-.film--voice { z-index: 3; height: 650svh; }
-.film--muscle { z-index: 2; height: 640svh; }
-.film--hand { z-index: 1; height: 700svh; }
-.film__stage { position: sticky; top: 0; overflow: hidden; height: 100vh; height: 100svh; }
-.film--sight .film__stage { background: #000; }
+.home main > .film { position: relative; margin: 0 calc(50% - 50vw); background: #000; }
+.film__stage { position: sticky; top: 0; overflow: hidden; height: 100vh; height: 100svh; background: #000; color: #fff; }
 .film__stage canvas, .film__still, .film__still img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.film__still img { object-fit: cover; object-position: 50% 50%; }
-@media (max-aspect-ratio: 9/10) { .film__still img { object-position: 50% 50%; } }
+.film__still img { object-fit: cover; }
 .film__stage canvas { opacity: 0; }
 .is-ready .film__stage canvas { opacity: 1; }
-.film__stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; transition: opacity .14s linear; pointer-events: none; }
-
-.beat { position: absolute; z-index: 2; left: max(var(--gut), calc(50vw - var(--page) / 2)); right: var(--gut); max-width: 46rem; will-change: opacity, transform; }
-.beat p { max-width: 25em; margin-top: 18px; font-size: clamp(18px, 1.7vw, 24px); line-height: 1.38; letter-spacing: -.02em; text-wrap: pretty; }
-/* Until the script runs, only the first line is on the page: the others would all show at once. */
-@media (scripting: enabled) { .film .beat[data-in]:not([data-in="0"]) { visibility: hidden; } }
-.beat--open { top: clamp(96px, 15svh, 170px); }
-.beat--open h1 { font-size: clamp(42px, 6.3vw, 96px); letter-spacing: -.052em; line-height: 1.02; }
-.beat--open .btn { background: #fff; color: #000; }
-.beat--open .btn--quiet { background: #ffffff2e; color: #fff; backdrop-filter: blur(14px); }
-.beat--low { bottom: clamp(48px, 9svh, 96px); }
-.beat--mid { top: 50%; translate: 0 -50%; }
-.beat--light { color: #fff; }
-.beat--light::before { content: ""; position: absolute; z-index: -1; inset: -45% -35% -60% -60%; background: radial-gradient(closest-side, #000c 20%, #0000); }
-.beat--parts { top: 50%; translate: 0 -50%; }
-.home .beat--parts h2 { max-width: 6.6em; }
-.beat--eyes { top: 50%; max-width: 5em; translate: 0 -50%; }
-.beat--side { top: 36%; max-width: 5em; font-size: clamp(38px, 4.4vw, 66px); translate: 0 -50%; }
-.home .beat--side h2 { font-size: inherit; }
+.film__stage video { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.film__shade { position: absolute; inset: 0; z-index: 2; background: radial-gradient(105% 90% at 0 100%, #000b 0, #0008 34%, #0000 70%); pointer-events: none; }
+.film__stage::after { content: ""; position: absolute; inset: 0 0 auto; z-index: 2; height: 130px; background: linear-gradient(#0008, #0000); pointer-events: none; }
+.beat { position: absolute; z-index: 3; bottom: clamp(32px, 6.5svh, 72px); left: max(var(--gut), calc(50vw - var(--page) / 2)); right: var(--gut); max-width: 33rem; will-change: opacity, transform; }
+.home .beat h2 { font-size: clamp(36px, 4.3vw, 66px); text-wrap: balance; }
+.home .beat h1 { font-size: clamp(42px, 5.4vw, 84px); letter-spacing: -.052em; line-height: 1; text-wrap: balance; }
+.beat--open { max-width: 40rem; }
+.beat p { max-width: 25em; margin-top: 16px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.38; letter-spacing: -.018em; text-wrap: pretty; }
+.beat .actions { margin-top: 24px; }
+.beat .btn { background: #fff; color: #000; }
+.beat .btn--glass { background: #ffffff2e; color: #fff; backdrop-filter: blur(14px); }
+.film :focus-visible { outline-color: #fff; }
+/* Until the script runs only the first text shows: the others would all lie on top of it. */
+@media (scripting: enabled) { .beat:not(:first-of-type) { visibility: hidden; } .film__shade + .beat { visibility: visible; } }
+@media (scripting: none) { .film__stage { height: auto; min-height: 100svh; padding-top: 60svh; } .beat { position: relative; margin-bottom: 64px; } .film__track { display: none; } }
+.film__track { position: absolute; z-index: 3; right: max(var(--gut), calc(50vw - var(--page) / 2)); bottom: clamp(32px, 6.5svh, 72px); display: grid; margin: 0; padding: 0; list-style: none; text-align: right; text-shadow: 0 0 14px #000a, 0 0 3px #0008; }
+.film__track::before { content: ""; position: absolute; z-index: -1; inset: -90px -160px -160px -130px; background: radial-gradient(closest-side, #0009 25%, #0000); pointer-events: none; }
+.film__track a { display: block; padding: 4px 0; color: #ffffffb8; font-size: 15px; line-height: 1.3; letter-spacing: -.01em; text-decoration: none; }
+.film__track a:hover, .film__track a[aria-current] { color: #fff; }
+.film__track a[aria-current] { font-weight: 600; }
 .off-desk { margin-bottom: clamp(28px, 4vw, 56px); }
-.beat--top { top: clamp(92px, 15svh, 160px); max-width: 34rem; }
-.beat--top p { max-width: 12.5em; }
-.beat--foot { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 16px clamp(32px, 6vw, 96px); }
-.beat--foot { right: max(var(--gut), calc(50vw - var(--page) / 2)); bottom: clamp(24px, 5svh, 56px); max-width: none; }
-.beat--foot p { max-width: 25em; margin: 0 0 .35em; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.016em; text-wrap: pretty; }
 .home main > .after { margin-top: clamp(56px, 8vw, 120px); }
 
 
@@ -109,18 +97,15 @@ html, body { overflow-x: clip; }
 .plug .btn--glass { background: #ffffff2e; color: #fff; }
 
 @media (max-width: 760px) {
-  .beat--foot { grid-template-columns: minmax(0, 1fr); }
-  .beat--open { top: 78px; }
-  .home .beat--open h1 { font-size: min(11vw, 4.9svh); }
-  .beat--open p { max-width: 19em; margin-top: 12px; font-size: 17px; }
-  .beat--open { display: flex; flex-direction: column; bottom: 28px; }
-  .beat--open .actions { margin-top: auto; }
-  .beat--eyes { top: auto; bottom: 9svh; max-width: none; color: #fff; translate: none; }
-  .beat--parts { top: auto; bottom: 9svh; max-width: none; translate: none; }
-  .home .beat--parts h2 { max-width: 8em; font-size: 34px; }
-  .beat--open p { display: none; }
-  .beat--top p { max-width: 19em; }
-  .beat--side { top: 92px; max-width: none; translate: none; }
+  .film__track { display: none; }
+  .film__shade { background: linear-gradient(#0000 42%, #0008 64%, #000c); }
+  .beat { bottom: 26px; }
+  .beat--high { top: 84px; bottom: auto; }
+  [data-stop="2"] .film__shade, [data-stop="3"] .film__shade { background: linear-gradient(#000c, #0009 32%, #0000 60%); }
+  .home .beat h1 { font-size: min(11.5vw, 5.4svh); }
+  .home .beat h2 { font-size: min(10vw, 4.8svh); }
+  .beat p { margin-top: 10px; font-size: 17px; }
+  .beat .actions { margin-top: 18px; }
   .home .site-nav a { font-size: 15px; }
   .knob__text { text-align: left; min-height: 6.6em; }
   .knob__stage { height: clamp(500px, 146vw, 900px); }
@@ -133,6 +118,5 @@ html, body { overflow-x: clip; }
   .specs dl > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 350px) { .home .site-header, .home .site-nav { gap: 11px; } }
-@media (prefers-reduced-motion: reduce) { .film--sight { height: 1400svh; } }
 
 @media (max-width:600px){.site-nav a[href="/#specs"]{display:none}}
