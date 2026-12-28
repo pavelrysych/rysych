@@ -72,7 +72,7 @@ if (root) {
   const guard = () => canvas.addEventListener('webglcontextlost', () => { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; paint = painter(c, true); measure(); }, { once: true }); // the graphics card was taken away: go on without it
   const shade = root.querySelector('.film__shade');
   const beats = [...root.querySelectorAll('.beat')];  // one per stop, in order
-  const ticks = [...root.querySelectorAll('.film__track a')];
+  const track = root.querySelector('.film__track'), ticks = [...track.querySelectorAll('a')];
   // The place and the year are typed letter by letter, like the opening titles of a mission.
   root.querySelectorAll('.beat__where').forEach((el) => {
     const text = el.textContent, type = document.createElement('span'), read = document.createElement('span');
@@ -238,7 +238,7 @@ if (root) {
       if (el.o !== x) { el.o = x; el.style.opacity = x; el.style.transform = calm ? '' : `translateY(${(p < a + REST / 2 ? 1 : -1) * (1 - x) * 22}px)`; el.style.visibility = x > .01 ? 'visible' : 'hidden'; }
       if (x > .5 !== el.typed && (x > .5 || x < .02)) { el.typed = x > .5; el.classList.toggle('is-in', el.typed); }
     });
-    shade.style.opacity = dark;
+    shade.style.opacity = track.style.opacity = dark; track.style.visibility = dark > .01 ? 'visible' : 'hidden'; // between the stops the picture is clean
     const here = t > .5 ? i + 1 : i; if (root.dataset.stop != here) root.dataset.stop = here; if (t === 0 && i !== rest) near(rest = i); ticks.forEach((a, k) => a.toggleAttribute('aria-current', k + 1 === here));
     if (again && seen) requestAnimationFrame(tick); else running = false;
   }
