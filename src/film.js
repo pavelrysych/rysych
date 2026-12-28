@@ -11,7 +11,7 @@ const set = tall ? 'm' : 'd';
 const big = !tall && matchMedia('(min-width: 1950px), (min-width: 1200px) and (min-resolution: 1.4dppx)').matches;
 const av1 = big && document.createElement('video').canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably';
 const thin = tall || navigator.connection?.saveData;
-const at = '/assets/story/', v = '?v=5';
+const at = '/assets/story/', v = '?v=6';
 const STOPS = 9, COUNT = 97;           // stored frames of a flight: a phone uses every one, a wide screen every fourth
 const REST = .42, FLY = 1.5;           // length of a stop and of a flight
 const SKIP = .22;                      // the first stop is shorter
@@ -145,7 +145,7 @@ if (root) {
   };
   // A browser stumbles when it rewinds a looped video. So the loop has a twin that waits on the first frame
   // and takes over at the last one; then the two change places.
-  let twin = null, refused = false;
+  let twin = null, refused = false, lead = .05; // how long before the end the twin is started: learnt on the way, every machine needs its own
   const first = (e) => e.requestVideoFrameCallback ? 0 : undefined;
   const pair = (e, name) => {
     if (thin && !tall) return;
@@ -157,9 +157,10 @@ if (root) {
   const turn = (e, name) => {
     const n = twin, alone = () => { e.loop = true; if (e.ended) e.play().catch(() => {}); return e; };
     if (!n || n.name !== name || n === e || n.readyState < 3 || !e.duration) return alone();
-    e.loop = false; const rest = e.ended ? 0 : e.duration - e.currentTime;
-    if (!n.due && rest < .075) { if (!n.paused || n.seeking || n.currentTime > .001) return alone(); n.due = true; n.play().catch(() => { n.due = false; alone(); }); }
+    e.loop = false; const rest = e.ended ? 0 : e.duration - e.currentTime; if (e.ended) e.over ||= performance.now(); else e.over = 0;
+    if (!n.due && rest < lead) { if (!n.paused || n.seeking || n.currentTime > .001) return alone(); n.due = true; n.play().catch(() => { n.due = false; alone(); }); }
     if (!n.due || !(rest < .012 || n.currentTime > .034)) return e;
+    const early = e.ended ? n.currentTime - (performance.now() - e.over) / 1000 : rest + n.currentTime; lead = clamp(lead - early * .6, .012, .3);
     clips[name] = n; twin = e; Object.assign(e, { name, on: false, due: false }); e.pause(); e.currentTime = 0;
     Object.assign(n, { on: true, due: false, news: true, fresh: true, frameAt: first(n) }); return n;
   };
@@ -288,6 +289,9 @@ if (root) {
   document.addEventListener('click', (e) => { if (e.target.closest('.motion-toggle')) setTimeout(wake); });
   ticks.forEach((a, k) => a.addEventListener('click', (e) => { e.preventDefault(); halt(); cut = true; scrollTo({ top: k ? top(from(k + 1) + REST * .3) : root.offsetTop, behavior: 'instant' }); wake(); }));
   // the header is white over the film and black over the page
-  new IntersectionObserver(([e]) => document.body.classList.toggle('on-film', e.isIntersecting), { rootMargin: '0px 0px -94% 0px' }).observe(root);
+  new IntersectionObserver(([e]) => {
+    document.body.classList.toggle('on-film', e.isIntersecting);
+    document.querySelector('meta[name="theme-color"]').content = e.isIntersecting ? '#000000' : '#ffffff'; // the bars of a phone's browser follow the film
+  }, { rootMargin: '0px 0px -94% 0px' }).observe(root);
   guard(); measure(); fill();
 }
