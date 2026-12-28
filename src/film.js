@@ -15,46 +15,48 @@ const at = '/assets/story/', v = '?v=5';
 const STOPS = 9, COUNT = 97;           // stored frames of a flight: a phone uses every one, a wide screen every fourth
 const REST = .42, FLY = 1.5;           // length of a stop and of a flight
 const SKIP = .22;                      // the first stop is shorter
-const BEND = 260;                      // ms in which a loop turns into the flight
+const BEND = 260, LAND = 340;          // ms in which a loop turns into the flight, and in which a flight settles into the next loop
+const WINDOW = tall ? .375 : 1;        // the share of the full picture that this set shows
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const part = (x, a, b) => clamp((x - a) / (b - a));
 const soft = (t) => t * t * (3 - 2 * t);
 const from = (i) => (i - 1) * (REST + FLY);          // where stop i begins
 const LENGTH = from(STOPS) + .4;
+const size = (s) => [s.videoWidth || s.naturalWidth || s.width, s.videoHeight || s.naturalHeight || s.height];
 
 /* ---------- The painter: one picture, or one bending into another ---------- */
 const VERT = 'attribute vec2 p;varying vec2 q;void main(){q=p*vec2(.5,-.5)+.5;gl_Position=vec4(p,0,1);}';
-const FRAG = `precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform vec2 cover;uniform float w,tile,next,mixT,use;
-vec2 look(vec2 x,float n){vec2 c=vec2(mod(n,8.),floor(n/8.)),m=vec2(.5/128.,.5/72.);return (texture2D(F,(c+clamp(x,m,1.-m))/vec2(8.,ROWS)).rg*255.-128.)/127.*vec2(.07,.07*1.7778);}
+const FRAG = `precision highp float;varying vec2 q;uniform sampler2D A,B,F;uniform vec2 cover,crop;uniform float w,tile,next,mixT,use;
+vec2 look(vec2 x,float n){vec2 c=vec2(mod(n,8.),floor(n/8.)),m=vec2(.5/128.,.5/72.);return (texture2D(F,(c+clamp(vec2(crop.x+x.x*crop.y,x.y),m,1.-m))/vec2(8.,ROWS)).rg*255.-128.)/127.*vec2(.07/crop.y,.07*1.7778);}
 void main(){vec2 x=(q-.5)*cover+.5;if(use<.5){gl_FragColor=vec4(texture2D(B,x).rgb,1.);return;}
 vec2 u=use<1.5?vec2(0.):mix(look(x,tile),look(x,next),mixT);vec3 a=texture2D(A,clamp(x+u*w,0.,1.)).rgb,b=texture2D(B,clamp(x-u*(1.-w),0.,1.)).rgb;gl_FragColor=vec4(mix(a,b,w),1.);}`;
 const ROWS = 8;                        // rows of tiles in every flow sheet
-const painter = (canvas) => {
-  const gl = !tall && canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-  if (!gl) { // a phone, or no WebGL: the same thing without bending
+const painter = (canvas, plain) => {
+  const gl = !plain && canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  if (!gl) { // no WebGL: the same thing with a dissolve instead of bending
     const c = canvas.getContext('2d', { alpha: false });
-    const put = (s, a) => { const sw = s.videoWidth || s.naturalWidth, sh = s.videoHeight || s.naturalHeight, z = Math.max(canvas.width / sw, canvas.height / sh); c.globalAlpha = a; c.drawImage(s, (canvas.width - sw * z) / 2, (canvas.height - sh * z) / 2, sw * z, sh * z); };
+    const put = (s, a) => { const [sw, sh] = size(s), z = Math.max(canvas.width / sw, canvas.height / sh); c.globalAlpha = a; c.drawImage(s, (canvas.width - sw * z) / 2, (canvas.height - sh * z) / 2, sw * z, sh * z); };
     return { fit() { c.imageSmoothingQuality = 'high'; }, draw(b, a, w) { put(b, 1); if (a && w < 1) put(a, 1 - w); }, keep: () => null };
   }
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG.replace('ROWS', `${ROWS}.`))); gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-  const u = (n) => gl.getUniformLocation(pr, n), U = Object.fromEntries(['cover', 'w', 'tile', 'next', 'mixT', 'use'].map((n) => [n, u(n)]));
+  const u = (n) => gl.getUniformLocation(pr, n), U = Object.fromEntries(['cover', 'crop', 'w', 'tile', 'next', 'mixT', 'use'].map((n) => [n, u(n)]));
   const tex = [0, 1, 2].map((n) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE'], ['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${k}`], gl[x]); return t; });
   ['A', 'B', 'F'].forEach((n, k) => gl.uniform1i(u(n), k));
-  const send = (n, s, raw) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, raw ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, s); };
+  const send = (n, s, raw) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, raw ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s); };
   let sheet = null, held = null;
   return {
     fit() { gl.viewport(0, 0, canvas.width, canvas.height); },
     // b: the picture. a, w: the frame it is bending from and how far. flow: sheet and place in it.
     draw(b, a, w, flow) {
-      const sw = b.videoWidth || b.naturalWidth, h = b.videoHeight || b.naturalHeight, r = (canvas.width / canvas.height) / (sw / h);
+      const [sw, h] = size(b), r = (canvas.width / canvas.height) / (sw / h);
       gl.uniform2f(U.cover, r > 1 ? 1 : r, r > 1 ? 1 / r : 1); send(1, b);
       const bend = a && w < 1; gl.uniform1f(U.use, bend ? flow ? 2 : 1 : 0);
       if (bend) {
         if (held !== a.key) { send(0, a.src); held = a.key; }
         const f = flow?.sheet; if (f && sheet !== f) { send(2, f, true); sheet = f; }
-        if (f) { const n = clamp(flow.place, 0, flow.count - 1); gl.uniform1f(U.tile, Math.floor(n)); gl.uniform1f(U.next, Math.min(flow.count - 1, Math.floor(n) + 1)); gl.uniform1f(U.mixT, n % 1); }
+        if (f) { const n = clamp(flow.place, 0, flow.count - 1); gl.uniform2f(U.crop, flow.left, WINDOW); gl.uniform1f(U.tile, Math.floor(n)); gl.uniform1f(U.next, Math.min(flow.count - 1, Math.floor(n) + 1)); gl.uniform1f(U.mixT, n % 1); }
         gl.uniform1f(U.w, w);
       } else held = null;
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -65,7 +67,9 @@ const painter = (canvas) => {
 
 const root = document.querySelector('[data-film]');
 if (root) {
-  const stage = root.querySelector('.film__stage'), canvas = root.querySelector('canvas'), paint = painter(canvas);
+  const stage = root.querySelector('.film__stage');
+  let canvas = root.querySelector('canvas'), paint = painter(canvas);
+  const guard = () => canvas.addEventListener('webglcontextlost', () => { const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c; paint = painter(c, true); measure(); }, { once: true }); // the graphics card was taken away: go on without it
   const shade = root.querySelector('.film__shade');
   const beats = [...root.querySelectorAll('.beat')];  // one per stop, in order
   const ticks = [...root.querySelectorAll('.film__track a')];
@@ -86,56 +90,105 @@ if (root) {
   const stills = {}, reels = {}, sheets = {};
   const still = (i) => { const s = stills[i] ||= picture(`${at}rest${i}-${big ? 'x' : set}.webp${v}`); return ready(s) ? s : null; };
   const sheet = (i) => { if (!paint.bends) return null; const s = sheets[i] ||= picture(`${at}rest${i}-f.webp${v}`); return ready(s) ? s : null; };
+  // A phone keeps the packed frames and unpacks a few of them ahead of the camera, off the main thread.
   const load = async (i) => { // coarse frames first, so an early scroll already has something to show
     if (reels[i]) return reels[i].done;
-    const order = [], seen = new Set(), frames = Array(COUNT);
+    const order = [], seen = new Set(), frames = Array(COUNT), open = new Map();
     for (const step of tall ? [32, 16, 8, 4, 2, 1] : [32, 16, 8, 4]) for (let k = 0; k < COUNT; k += step) if (!seen.has(k)) { seen.add(k); order.push(k); }
     let next = 0;
-    const pull = async () => { while (next < order.length) { const k = order[next++], img = frames[k] = picture(`${at}fly${i}-${set}-${k}.webp${v}`); await new Promise((ok) => { img.addEventListener('load', ok); img.onerror = ok; }); } };
-    reels[i] = { frames, done: Promise.all(Array.from({ length: 10 }, pull)) };
+    const pull = async () => {
+      while (next < order.length) {
+        const k = order[next++], url = `${at}fly${i}-${set}-${k}.webp${v}`;
+        if (tall) frames[k] = await fetch(url).then((r) => r.ok ? r.blob() : null).catch(() => null);
+        else { const img = frames[k] = picture(url); await new Promise((ok) => { img.addEventListener('load', ok); img.onerror = ok; }); }
+      }
+    };
+    reels[i] = { frames, open, done: Promise.all(Array.from({ length: 10 }, pull)) };
     return reels[i].done;
   };
+  const unpack = (i, k) => {
+    const r = reels[i], b = r?.frames[k]; if (!b || r.open.has(k)) return;
+    r.open.set(k, null);
+    createImageBitmap(b).then((m) => { if (r.open.has(k)) { r.open.set(k, m); wake(); } else m.close(); }).catch(() => { r.open.delete(k); r.frames[k] = null; });
+  };
+  const near = (i) => { // at a stop: the first frames of the flight ahead and the last ones of the flight behind
+    if (!tall) return;
+    for (const n in reels) if (n != i && n != i - 1) { reels[n].open.forEach((m) => m?.close()); reels[n].open.clear(); }
+    for (let k = 0; k < 7; k++) { unpack(i, k); unpack(i - 1, COUNT - 1 - k); }
+  };
   const frame = (i, t) => {
-    const f = reels[i]?.frames; if (!f) return null;
-    const want = Math.round(clamp(t) * (COUNT - 1)), way = Math.sign(want - (f.last ?? want));
-    if (want !== f.last) { f.last = want; for (let k = 1; way && k < 5; k++) f[want + way * k]?.decode?.().catch(() => {}); }
-    for (let d = 0; d < COUNT; d++) { if (ready(f[want - d])) return f[want - d]; if (ready(f[want + d])) return f[want + d]; }
+    const r = reels[i]; if (!r) return null;
+    const want = Math.round(clamp(t) * (COUNT - 1)), way = Math.sign(want - (r.last ?? want)), f = r.frames, moved = want !== r.last; r.last = want;
+    if (tall) {
+      for (let k = 0; k < 9; k++) unpack(i, want + (way || 1) * k);
+      if (moved) r.open.forEach((m, k) => { if (m && Math.abs(k - want) > 14) { m.close(); r.open.delete(k); } });
+    } else if (moved) for (let k = 1; way && k < 5; k++) f[want + way * k]?.decode?.().catch(() => {});
+    const at = tall ? (k) => r.open.get(k) : (k) => ready(f[k]) && f[k];
+    for (let d = 0; d < COUNT; d++) { const m = at(want - d) || at(want + d); if (m) return m; }
     return null;
   };
 
   /* ---------- Videos: they play under the canvas and are painted on it ---------- */
   const clips = {};
+  const prepare = (e) => { e.muted = e.playsInline = true; e.preload = 'auto'; e.tabIndex = -1; for (const a of ['muted', 'playsinline', 'disablepictureinpicture', 'disableremoteplayback']) e.setAttribute(a, ''); e.setAttribute('aria-hidden', 'true'); };
   const clip = (name) => {
     if (clips[name]) return clips[name];
     const e = clips[name] = document.createElement('video'), url = `${at}${name}-${av1 && !thin ? 'x' : set}.mp4${v}`, fly = name.startsWith('fly');
-    e.muted = e.playsInline = true; e.loop = !fly; e.preload = 'auto'; e.tabIndex = -1; e.fly = fly;
-    for (const a of ['muted', 'playsinline', 'disablepictureinpicture', 'disableremoteplayback']) e.setAttribute(a, ''); e.setAttribute('aria-hidden', 'true');
-    if (fly) { fetch(url).then((r) => r.blob()).then((b) => { e.src = URL.createObjectURL(b); }).catch(() => { e.src = url; }); e.addEventListener('seeked', () => { e.at = e.currentTime; wake(); }); }
-    else { e.src = url; e.addEventListener('seeked', () => { e.fresh = true; wake(); }); }
+    prepare(e); e.loop = !fly; e.fly = fly;
+    // Flights are wound back and forth, so they are fetched whole. So are the loops on a phone, which preloads nothing by itself.
+    if (fly || tall && name !== 'rest1') e.ready = fetch(url).then((r) => r.blob()).then((b) => { e.src = URL.createObjectURL(b); }).catch(() => { e.src = url; });
+    else { e.src = url; e.ready = new Promise((ok) => { for (const n of ['canplaythrough', 'error']) e.addEventListener(n, ok, { once: true }); setTimeout(ok, tall ? 2500 : 9000); }); }
+    e.addEventListener('seeked', () => { e.at = e.currentTime; e.fresh = true; wake(); });
     e.addEventListener('loadeddata', wake);
     stage.insertBefore(e, canvas);
     return e;
+  };
+  // A browser stumbles when it rewinds a looped video. So the loop has a twin that waits on the first frame
+  // and takes over at the last one; then the two change places.
+  let twin = null, refused = false;
+  const first = (e) => e.requestVideoFrameCallback ? 0 : undefined;
+  const pair = (e, name) => {
+    if (thin && !tall) return;
+    if (!twin) { twin = document.createElement('video'); prepare(twin); twin.addEventListener('seeked', () => { wake(); }); stage.insertBefore(twin, canvas); }
+    if (twin.name === name) return;
+    const n = twin; n.name = name; n.due = false; n.src = e.src;
+    if (tall) n.play().then(() => { if (!n.due) { n.pause(); n.currentTime = 0; } }).catch(() => {}); // a phone loads a video only when it is asked to play
+  };
+  const turn = (e, name) => {
+    const n = twin, alone = () => { e.loop = true; if (e.ended) e.play().catch(() => {}); return e; };
+    if (!n || n.name !== name || n === e || n.readyState < 3 || !e.duration) return alone();
+    e.loop = false; const rest = e.ended ? 0 : e.duration - e.currentTime;
+    if (!n.due && rest < .075) { if (!n.paused || n.seeking || n.currentTime > .001) return alone(); n.due = true; n.play().catch(() => { n.due = false; alone(); }); }
+    if (!n.due || !(rest < .012 || n.currentTime > .034)) return e;
+    clips[name] = n; twin = e; Object.assign(e, { name, on: false, due: false }); e.pause(); e.currentTime = 0;
+    Object.assign(n, { on: true, due: false, news: true, fresh: true, frameAt: first(n) }); return n;
   };
   const paused = () => calm || document.querySelector('.motion-toggle.is-paused');
   // Tells when the loop has a new frame, so that the same one is not painted twice.
   const follow = (e) => { if (!e.requestVideoFrameCallback || e.following) return; e.following = true; const f = (at, m) => { e.frameAt = m.mediaTime; e.news = true; e.seenAt = performance.now(); if (e.on) e.requestVideoFrameCallback(f); else e.following = false; }; e.requestVideoFrameCallback(f); };
   let on = 0, bend = null, painted = 0, cut = false; // the loop that plays, and the one being left
   const play = (i) => {
-    const e = clip(`rest${i}`);
-    if (on !== i) { stop(); on = i; e.on = true; e.fresh = false; if (e.readyState > 0) { if (e.currentTime > .001) e.currentTime = 0; else e.fresh = true; } }
-    if (paused()) { if (!e.paused) e.pause(); } else if (e.paused) e.play().catch(() => {});
+    const name = `rest${i}`; let e = clip(name);
+    if (on !== i) { stop(); on = i; e.on = true; e.fresh = false; e.frameAt = first(e); if (e.readyState > 0) { if (e.currentTime > .001) e.currentTime = 0; else e.fresh = true; } }
+    if (paused()) { if (!e.paused) e.pause(); }
+    else { if (e.readyState > 3) pair(e, name); const was = e; e = turn(e, name); if (e === was && e.paused && !e.ended && !refused) e.play().catch((x) => { if (x.name === 'NotAllowedError') refused = true; }); }
     follow(e);
     return e.readyState > 1 && (e.fresh || e.currentTime > 0 && !e.seeking) ? e : null;
   };
-  const stop = () => { if (!on) return; const e = clip(`rest${on}`); e.on = false; e.pause(); on = 0; };
+  const stop = () => {
+    if (!on) return; const e = clip(`rest${on}`); e.on = false; e.pause(); on = 0;
+    if (twin?.due) { twin.due = false; twin.pause(); twin.currentTime = 0; }
+    setTimeout(() => { if (!e.on && e.currentTime > .001) e.currentTime = 0; }, 1200); // ready for the way back
+  };
 
   /* ---------- One frame of the page ---------- */
-  let was = null, stale = true, left = -1e9;
+  let was = null, stale = true, left = -1e9, rest = 0;
+  const melt = (src, now) => (src.tagName === 'VIDEO' ? src.readyState > 1 : size(src)[0] > 0) ? { key: `in:${now}`, src, start: now, n: 0, time: LAND } : null;
   function tick(now) {
     let again = false;
     const box = root.getBoundingClientRect(), goal = clamp(-box.top / h + SKIP, SKIP, LENGTH), seen = box.top < innerHeight && box.bottom > 0;
     const dt = Math.min(48, now - last || 16) / 1000; last = now;
-    if (cut && on) bend = { key: `cut:${now}`, src: clips[`rest${on}`], start: now, n: 0 };
+    if (cut && was && !calm) bend = melt(was, now);
     if (p === null || calm || cut || Math.abs(goal - p) > 2 * (REST + FLY)) { p = goal; speed = 0; cut = false; }
     else { // the camera has weight: it speeds up and slows down, however the wheel jerks
       const k = tall ? 17 : 9.5, n = Math.ceil(dt / .008), s = dt / n;
@@ -150,7 +203,8 @@ if (root) {
       if (t > 0) {
         if (on) { // the loop is left: from its last frame the picture bends into the flight
           const e = clips[`rest${on}`], n = on;
-          bend = e?.readyState > 1 && !calm ? { key: `${n}:${now}`, src: e, start: now, n, place: (e.frameAt ?? e.currentTime) * 24 / 3 } : null;
+          bend = e?.readyState > 1 && !calm ? { key: `${n}:${now}`, src: e, start: now, n, place: (e.frameAt ?? e.currentTime) * 24 / info[n].every } : null;
+          if (bend && info[n].quick.some(([a, b]) => bend.place > a - 1 && bend.place < b + 1)) bend.time = BEND / 2; // too far to bend: a quick move instead
           if (bend) left = now;
           stop();
         }
@@ -161,15 +215,17 @@ if (root) {
         }
         img ||= frame(i, t) || still(t < .5 ? i : i + 1);
       } else {
+        const landing = !on && !calm;
         img = calm ? still(i) : play(i) || still(i) || (i > 1 && frame(i - 1, 1));
+        if (landing && on && was && was !== img && !bend) bend = melt(was, now);
       }
       const same = img && t === 0 && !bend && on && img === clips[`rest${on}`];
       if (same && !paused()) again = true;
       if (same && img === was && !stale && !img.news && now - (img.seenAt ?? 0) < 120) img = null; // nothing new to show
       if (img) {
         was = img; img.news = stale = false;
-        const w = bend ? soft(clamp((now - bend.start) / BEND)) : 1, f = bend?.n && sheet(bend.n);
-        paint.draw(img, bend && (paint.bends ? bend : bend.src), w, f ? { sheet: f, place: bend.place, count: info[bend.n].tiles } : null);
+        const w = bend ? soft(clamp((now - bend.start) / (bend.time || BEND))) : 1, f = bend?.n && sheet(bend.n);
+        paint.draw(img, bend && (paint.bends ? bend : bend.src), w, f ? { sheet: f, place: bend.place, count: info[bend.n].tiles, left: tall ? info[bend.n].left : 0 } : null);
         if (w < 1) again = true; else bend = null;
         if (!painted) { painted = 1; root.classList.add('is-ready'); }
       }
@@ -182,7 +238,7 @@ if (root) {
       if (x > .5 !== el.typed && (x > .5 || x < .02)) { el.typed = x > .5; el.classList.toggle('is-in', el.typed); }
     });
     shade.style.opacity = dark;
-    const here = t > .5 ? i + 1 : i; if (root.dataset.stop != here) root.dataset.stop = here; ticks.forEach((a, k) => a.toggleAttribute('aria-current', k + 1 === here));
+    const here = t > .5 ? i + 1 : i; if (root.dataset.stop != here) root.dataset.stop = here; if (t === 0 && i !== rest) near(rest = i); ticks.forEach((a, k) => a.toggleAttribute('aria-current', k + 1 === here));
     if (again && seen) requestAnimationFrame(tick); else running = false;
   }
   function wake() { if (!running) { running = true; requestAnimationFrame(tick); } }
@@ -199,10 +255,9 @@ if (root) {
     glide = requestAnimationFrame(step);
   };
   for (const n of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(n, () => { halt(); if (n === 'touchstart') touching = true; }, { passive: true });
-  for (const n of ['touchend', 'touchcancel']) addEventListener(n, (e) => { touching = e.touches.length > 0; clearTimeout(idle); idle = setTimeout(fly, 220); }, { passive: true });
+  for (const n of ['touchend', 'touchcancel']) addEventListener(n, (e) => { refused = false; touching = e.touches.length > 0; clearTimeout(idle); idle = setTimeout(fly, 220); }, { passive: true });
 
   /* ---------- Loading: from where the reader is, forwards ---------- */
-  const settled = (e) => e.readyState > 3 || e.error ? 0 : new Promise((ok) => { for (const n of ['canplaythrough', 'error']) e.addEventListener(n, ok, { once: true }); setTimeout(ok, 9000); });
   const done = new Set(); let filling = false;
   const fill = async () => {
     if (filling || calm) { if (calm) for (let i = 1; i <= STOPS; i++) still(i); return; }
@@ -213,8 +268,8 @@ if (root) {
       if (!line.length) break;
       const n = line[0]; done.add(n);
       still(n); still(Math.min(STOPS, n + 1)); sheet(n);
-      await settled(clip(`rest${n}`));
-      if (n < STOPS) { await load(n); if (!tall) clip(`fly${n}`); }
+      await clip(`rest${n}`).ready;
+      if (n < STOPS) { await load(n); if (tall) near(rest); else clip(`fly${n}`); }
     }
     filling = false;
   };
@@ -234,5 +289,5 @@ if (root) {
   ticks.forEach((a, k) => a.addEventListener('click', (e) => { e.preventDefault(); halt(); cut = true; scrollTo({ top: k ? top(from(k + 1) + REST * .3) : root.offsetTop, behavior: 'instant' }); wake(); }));
   // the header is white over the film and black over the page
   new IntersectionObserver(([e]) => document.body.classList.toggle('on-film', e.isIntersecting), { rootMargin: '0px 0px -94% 0px' }).observe(root);
-  measure(); fill();
+  guard(); measure(); fill();
 }
